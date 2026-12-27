@@ -1,0 +1,76 @@
+.doors {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.door {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+}
+
+.card {
+  flex: none;
+  width: 2.75rem;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  transition: transform 0.2s ease-out;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+}
+
+.door h2 {
+  font: 400 1.35rem/1.15 var(--display);
+}
+
+.door p {
+  margin-top: 0.15rem;
+  line-height: 1.3;
+}
+
+@media (hover: hover) {
+  .door:hover {
+    background: var(--sky);
+  }
+
+  .door:hover .card {
+    transform: rotate(-6deg);
+  }
+}
+
+@media (min-width: 960px) {
+  .doors {
+    margin-top: 1.75rem;
+    gap: 1rem;
+  }
+
+  .door {
+    gap: 1.25rem;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .card {
+    width: 4rem;
+  }
+
+  .door h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
