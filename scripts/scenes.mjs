@@ -1,0 +1,434 @@
+/**
+ * Desenha os cenários originais de src/scenes no estilo do deck:
+ * contorno de nanquim, hachura, cor chapada e grão de impressão.
+ * Uso: npm run scenes
+ */
+import sharp from "sharp";
+
+const W = 2400;
+const H = 1600;
+/** Centro do motivo principal: o celular recorta a cena em volta dele. */
+const CX = 850;
+
+const C = {
+  ink: "#1b1512", yellow: "#efd348", gold: "#dfae3a", sky: "#86c3d3", deep: "#4f93ac",
+  paper: "#efe5d6", grey: "#bcb0a6", red: "#cb3a22", wine: "#7f2a2c", orange: "#de8238",
+  green: "#8c9c44", dark: "#4c6636", ochre: "#c99c4e", white: "#f8f3e8",
+};
+
+let seed = 1;
+const rnd = (a = 0, b = 1) => {
+  seed = (seed * 16807) % 2147483647;
+  return a + ((seed - 1) / 2147483646) * (b - a);
+};
+const n = (v) => Math.round(v * 10) / 10;
+const pt = (x, y) => `${n(x)} ${n(y)}`;
+const polar = (cx, cy, r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+const TAU = Math.PI * 2;
+let ids = 0;
+
+const shape = (d, fill = "none", sw = 5.5, extra = "") =>
+  `<path d="${d}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}" ${extra}/>`;
+const line = (d, sw = 2.6, color = C.ink) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;
+const poly = (pts, close = true) => `M${pts.map(([x, y]) => pt(x, y)).join("L")}${close ? "Z" : ""}`;
+
+/** Curva suave pelos pontos (Catmull-Rom). */
+function smooth(p) {
+  let d = `M${pt(...p[0])}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] ?? p[i], b = p[i], c = p[i + 1], e = p[i + 2] ?? c;
+    d += `C${pt(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6)} ${pt(c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6)} ${pt(...c)}`;
+  }
+  return d;
+}
+
+/** Hachura à mão, recortada pela forma. */
+function hatch(clip, [x0, y0, x1, y1], { gap = 11, angle = 55, sw = 2.4, color = C.ink, broken = 0.25 } = {}) {
+  const id = `c${ids++}`;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.hypot(x1 - x0, y1 - y0) / 2;
+  let d = "";
+  for (let y = -r; y < r; y += gap * rnd(0.85, 1.15)) {
+    let x = -r;
+    while (x < r) {
+      const len = rnd(60, 210);
+      if (rnd() > broken) d += `M${pt(cx + x, cy + y)}l${pt(len, rnd(-2, 2))}`;
+      x += len + rnd(6, 20);
+    }
+  }
+  return `<clipPath id="${id}"><path d="${clip}"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${angle} ${n(cx)} ${n(cy)})">${line(d, sw, color)}</g></g>`;
+}
+
+const sky = (color, tint) => {
+  let d = "";
+  for (let y = 12; y < 1150; y += rnd(12, 17)) {
+    let x = rnd(-100, 0);
+    while (x < W) {
+      const l = rnd(40, 260);
+      if (rnd() > 0.45) d += `M${pt(x, y)}l${pt(l, rnd(-2, 2))}`;
+      x += l + rnd(20, 130);
+    }
+  }
+  return `<rect x="-40" y="-40" width="${W + 80}" height="${H + 80}" fill="${color}"/>${line(d, 2.2, tint)}`;
+};
+
+function blob(circles, fill, sw = 6) {
+  const c = (grow, color) =>
+    circles.map(([x, y, r]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r + grow)}" fill="${color}"/>`).join("");
+  return c(sw, C.ink) + c(0, fill);
+}
+
+function cloud(cx, cy, w, h, fill = C.paper, shade = C.grey) {
+  const puffs = [];
+  const count = Math.round(w / 62);
+  for (let i = 0; i <= count; i++) {
+    const t = (i / count) * 1.84 - 0.92;
+    const top = Math.sqrt(1 - t * t * 0.86);
+    puffs.push([cx + (t * w) / 2, cy - top * h * 0.5 + rnd(-10, 10), rnd(0.27, 0.4) * h * (0.55 + top * 0.5)]);
+    puffs.push([cx + (t * w) / 2 + rnd(-14, 14), cy + top * h * 0.2, rnd(0.24, 0.34) * h * (0.55 + top * 0.5)]);
+  }
+  puffs.push([cx - w * 0.22, cy - h * 0.1, h * 0.42], [cx + w * 0.2, cy - h * 0.12, h * 0.44], [cx, cy, h * 0.45]);
+  let out = blob(puffs, fill);
+  // Voltas internas com sombra riscada acompanhando a curva.
+  for (const [x, y, r] of puffs) {
+    if (rnd() < 0.3) continue;
+    const a = rnd(0.1, 0.5);
+    let d = "";
+    for (let k = 0; k < 5; k++) {
+      const rr = r * (0.88 - k * 0.12), s = a + k * 0.13, e = a + 1.65 - k * 0.12;
+      d += `M${pt(...polar(x, y, rr, s))}A${n(rr)} ${n(rr)} 0 0 1 ${pt(...polar(x, y, rr, e))}`;
+    }
+    out += line(d, 5, shade) + line(d.split("M").slice(0, 2).join("M"), 4);
+    if (rnd() > 0.45) out += line(d, 1.8);
+  }
+  return out;
+}
+
+/** Cordilheira: cada pico tem face iluminada, face hachurada e neve. */
+function mountains(base, peaks, light, shadow, snow = true) {
+  let out = "";
+  for (const [x, y, w] of peaks) {
+    const h = base - y;
+    const side = (dir) => {
+      const p = [];
+      for (let i = 1; i <= 7; i++) {
+        const t = i / 7;
+        p.push([x + dir * w * (t + (i < 7 ? rnd(-0.035, 0.035) : 0)), y + h * (t + (i < 7 ? rnd(-0.05, 0.05) : 0))]);
+      }
+      return p;
+    };
+    const L = side(-1), R = side(1);
+    const spine = [[x, y]];
+    for (let i = 1; i <= 8; i++) spine.push([x + (i % 2 ? 1 : -0.7) * rnd(0.03, 0.1) * w + w * 0.04 * i, y + (h * i) / 8]);
+    out += shape(poly([...[...L].reverse(), [x, y], ...R]), light);
+    const dark = poly([...spine, ...[...R].reverse()]);
+    out += `<path d="${dark}" fill="${shadow}"/>` + hatch(dark, [x - w * 0.2, y, x + w, base], { gap: 13, angle: 62 });
+    if (snow) {
+      const s = [[x, y], L[0], [L[1][0], L[1][1]]];
+      const xa = L[1][0], xb = R[1][0], yb = Math.max(L[1][1], R[1][1]);
+      for (let i = 1; i < 8; i++) s.push([xa + ((xb - xa) * i) / 8, yb + (i % 2 ? h * rnd(0.05, 0.12) : -h * rnd(0.02, 0.07))]);
+      s.push(R[1], R[0]);
+      out += shape(poly(s), C.white, 4);
+      const sh = poly([[x, y], [x + w * 0.05, yb + h * 0.03], R[1], R[0]]);
+      out += hatch(sh, [x, y, xb, yb + 40], { gap: 12, angle: 62, color: C.deep, sw: 3 });
+    }
+    out += line(poly(spine, false), 4);
+    let strokes = "";
+    for (let i = 0; i < 9; i++) {
+      const t = rnd(0.35, 0.95), sx = x - w * t * rnd(0.15, 0.8), sy = y + h * t;
+      strokes += `M${pt(sx, sy)}l${pt(-rnd(14, 34), rnd(26, 60))}`;
+    }
+    out += line(strokes, 2.8);
+  }
+  return out;
+}
+
+/** Colina com contorno, tufos e riscos que seguem o relevo. */
+function hill(points, fill, tone, { ticks = 260, depth = 420, flowers = 0 } = {}) {
+  const top = smooth(points);
+  const yAt = (x) => {
+    for (let i = 0; i < points.length - 1; i++) {
+      const [xa, ya] = points[i], [xb, yb] = points[i + 1];
+      if (x >= xa && x <= xb) { const t = (x - xa) / (xb - xa); return ya + (yb - ya) * (t * t * (3 - 2 * t)); }
+    }
+    return points.at(-1)[1];
+  };
+  let out = shape(`${top}L${W + 40} ${H + 40}L-40 ${H + 40}Z`, fill);
+  let d = "", t2 = "", fl = "";
+  for (let i = 0; i < ticks; i++) {
+    const x = rnd(0, W), y = yAt(x) + 16 + Math.pow(rnd(), 1.25) * depth, s = 0.7 + (y - yAt(x)) / depth;
+    if (y > H + 20) continue;
+    if (rnd() < 0.42) for (const a of [-9, -3, 4, 10]) d += `M${pt(x + a * s * 0.5, y)}l${pt(a * s, -rnd(13, 24) * s)}`;
+    else { const l = rnd(24, 90) * s; t2 += `M${pt(x, y)}q${pt(l / 2, -rnd(3, 9))} ${pt(l, rnd(-3, 3))}`; }
+  }
+  for (let i = 0; i < flowers; i++) {
+    const x = rnd(0, W);
+    fl += rose(x, yAt(x) + rnd(150, depth), rnd(20, 34));
+  }
+  return out + line(t2, 5, tone) + line(d, 2.8) + fl;
+}
+
+/** Estrada em S que afina até o horizonte. */
+function road(pts, w0, w1) {
+  const L = [], R = [];
+  pts.forEach(([x, y], i) => {
+    const t = i / (pts.length - 1), w = w0 + (w1 - w0) * t * t;
+    L.push([x - w, y]); R.push([x + w, y]);
+  });
+  const d = smooth(L) + "L" + smooth(R.reverse()).slice(1) + "Z";
+  let pebbles = "";
+  for (let i = 1; i < pts.length; i++) for (let k = 0; k < 5; k++) {
+    const t = rnd(), w = (w0 + (w1 - w0) * (i / pts.length) ** 2) * 0.75;
+    const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t + rnd(-w, w), y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t;
+    pebbles += `M${pt(x, y)}q${pt(w * 0.12, -w * 0.07)} ${pt(w * 0.24, 0)}`;
+  }
+  return shape(d, C.yellow) + hatch(d, [Math.min(...L.map((p) => p[0])), pts[0][1], Math.max(...R.map((p) => p[0])), pts.at(-1)[1]], { gap: 17, angle: 4, color: C.ochre, sw: 4, broken: 0.5 }) + line(pebbles, 3);
+}
+
+function rose(x, y, r) {
+  let out = "";
+  for (const a of [rnd(0, 2), rnd(2.2, 4), rnd(4.3, 6)]) {
+    const [tx, ty] = polar(x, y, r * 2, a), [ax, ay] = polar(x, y, r * 1.5, a - 0.42), [bx, by] = polar(x, y, r * 1.5, a + 0.42);
+    out += shape(`M${pt(x, y)}Q${pt(ax, ay)} ${pt(tx, ty)}Q${pt(bx, by)} ${pt(x, y)}Z`, C.dark, 3.4) + line(`M${pt(x, y)}L${pt(...polar(x, y, r * 1.8, a))}`, 2);
+  }
+  const start = rnd(0, TAU), petals = [];
+  for (let i = 0; i < 5; i++) petals.push([...polar(x, y, r * 0.58, start + (i / 5) * TAU), r * 0.52]);
+  out += blob(petals, C.red, 3.6);
+  let d = "";
+  for (let i = 0; i < 5; i++) {
+    const a = start + (i / 5) * TAU + 0.5;
+    d += `M${pt(...polar(x, y, r * 0.98, a))}Q${pt(...polar(x, y, r * 0.7, a + 0.5))} ${pt(...polar(x, y, r * 0.45, a + 0.2))}`;
+  }
+  d += `M${pt(x - r * 0.38, y)}a${n(r * 0.38)} ${n(r * 0.38)} 0 1 1 ${pt(r * 0.4, r * 0.36)}M${pt(x - r * 0.12, y + r * 0.05)}a${n(r * 0.17)} ${n(r * 0.17)} 0 1 1 ${pt(r * 0.2, r * 0.12)}`;
+  return out + line(d, 3);
+}
+
+function garland(pts, size, density = 1) {
+  let out = line(smooth(pts), 9, C.ink) + line(smooth(pts), 4, C.dark);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [xa, ya] = pts[i], [xb, yb] = pts[i + 1];
+    const steps = Math.max(1, Math.round((Math.hypot(xb - xa, yb - ya) / size) * 0.9 * density));
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps, x = xa + (xb - xa) * t + rnd(-size, size) * 0.5, y = ya + (yb - ya) * t + rnd(-size, size) * 0.5;
+      for (let j = 0; j < 3; j++) {
+        const a = rnd(0, TAU), l = size * rnd(0.7, 1.15), [tx, ty] = polar(x, y, l, a);
+        out += shape(`M${pt(x, y)}Q${pt(...polar(x, y, l * 0.7, a - 0.5))} ${pt(tx, ty)}Q${pt(...polar(x, y, l * 0.7, a + 0.5))} ${pt(x, y)}Z`, rnd() > 0.4 ? C.dark : C.green, 3) + line(`M${pt(x, y)}L${pt(...polar(x, y, l * 0.8, a))}`, 1.8);
+      }
+      if ((k + i) % 2 === 0) out += rose(x, y, size * rnd(0.42, 0.58));
+    }
+  }
+  return out;
+}
+
+function star(x, y, r, points = 8, fill = C.yellow) {
+  const p = [];
+  for (let i = 0; i < points * 2; i++) p.push(polar(x, y, i % 2 ? r * 0.4 : i % 4 ? r * 0.78 : r, (i / (points * 2)) * TAU - Math.PI / 2));
+  let d = "";
+  for (let i = 0; i < points * 2; i += 2) d += `M${pt(x, y)}L${pt(...p[i])}`;
+  return shape(poly(p), fill, 4.5) + line(d, 2);
+}
+
+function sun(cx, cy, r, reach, { fill = C.yellow, rays = 28, face = true, wavy = true } = {}) {
+  let out = "";
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * TAU - Math.PI / 2, L = [], R = [];
+    if (!wavy || i % 2 === 0) {
+      const tip = polar(cx, cy, reach, a), b = wavy ? 0.085 : 0.16;
+      out += shape(poly([polar(cx, cy, r * 0.96, a - b), tip, polar(cx, cy, r * 0.96, a + b)]), fill, 5);
+      out += line(`M${pt(...polar(cx, cy, r, a + 0.02))}L${pt(...polar(cx, cy, reach * 0.93, a))}`, 2.2);
+    } else {
+      for (let s = 0; s <= 24; s++) {
+        const t = s / 24, rr = r * 0.96 + t * (reach * 0.9 - r), side = Math.sin(t * Math.PI * 3.2) * 13, half = 15 * (1 - t);
+        const at = (o) => [cx + Math.cos(a) * rr - Math.sin(a) * o, cy + Math.sin(a) * rr + Math.cos(a) * o];
+        L.push(at(side - half)); R.unshift(at(side + half));
+      }
+      out += shape(poly([...L, ...R]), C.gold, 4.5);
+    }
+  }
+  const disc = `M${pt(cx - r, cy)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  out += shape(disc, fill, 7);
+  // Sombra em crescente, riscada na borda direita do disco.
+  let sh = "";
+  for (let k = 0; k < 6; k++) {
+    const rr = r * (0.94 - k * 0.045);
+    sh += `M${pt(...polar(cx, cy, rr, -0.75 + k * 0.1))}A${n(rr)} ${n(rr)} 0 0 1 ${pt(...polar(cx, cy, rr, 1.5 - k * 0.13))}`;
+  }
+  out += line(sh, 5, C.gold) + line(sh, 2);
+  if (!face) return out;
+  const u = r / 100, P = (x, y) => pt(cx + x * u, cy + y * u);
+  for (const s of [-1, 1]) {
+    out += line(`M${P(s * 54, -27)}Q${P(s * 36, -44)} ${P(s * 13, -29)}`, 6);
+    out += shape(`M${P(s * 52, -10)}Q${P(s * 34, -26)} ${P(s * 17, -8)}Q${P(s * 34, 1)} ${P(s * 52, -10)}Z`, C.white, 4.5);
+    out += `<circle cx="${n(cx + s * 34 * u)}" cy="${n(cy - 11 * u)}" r="${n(6.4 * u)}" fill="${C.ink}"/>`;
+    out += line(`M${P(s * 50, -3)}Q${P(s * 34, 7)} ${P(s * 19, -1)}M${P(s * 55, -18)}Q${P(s * 36, -33)} ${P(s * 16, -16)}`, 2.6);
+    out += line(`M${P(s * 60, 22)}q${pt(-s * 9 * u, 8 * u)} ${pt(-s * 20 * u, 6 * u)}M${P(s * 62, 30)}q${pt(-s * 9 * u, 8 * u)} ${pt(-s * 20 * u, 6 * u)}`, 2.8, C.orange);
+  }
+  out += line(`M${P(-13, -28)}Q${P(-6, 0)} ${P(-12, 18)}Q${P(-15, 28)} ${P(-3, 28)}Q${P(4, 32)} ${P(12, 26)}Q${P(15, 20)} ${P(9, 16)}`, 4.6);
+  out += shape(`M${P(-27, 48)}Q${P(-12, 39)} ${P(0, 44)}Q${P(12, 39)} ${P(27, 48)}Q${P(0, 68)} ${P(-27, 48)}Z`, C.red, 4.2);
+  out += line(`M${P(-31, 47)}Q${P(0, 54)} ${P(31, 47)}M${P(-10, 73)}Q${P(0, 78)} ${P(11, 73)}`, 3.6);
+  return out;
+}
+
+function water(y0, y1, fill = C.sky) {
+  let out = shape(`M-40 ${y0}L${W + 40} ${y0}L${W + 40} ${y1}L-40 ${y1}Z`, fill), d = "", w = "", dk = "";
+  for (let y = y0 + 14; y < y1; y += 9 + (y - y0) * 0.05) {
+    const s = 0.5 + (y - y0) / 300;
+    let x = rnd(-120, 0);
+    while (x < W) {
+      const l = rnd(50, 130) * s, a = rnd(5, 10) * s, seg = `M${pt(x, y)}q${pt(l / 4, -a)} ${pt(l / 2, 0)}t${pt(l / 2, 0)}`;
+      const k = rnd();
+      if (k < 0.55) d += seg; else if (k < 0.72) w += seg; else dk += seg;
+      x += l + rnd(10, 70) * s;
+    }
+  }
+  return out + line(dk, 7, C.deep) + line(w, 6, C.white) + line(d, 3);
+}
+
+function pillar(x, top, base, w, color, lines) {
+  const h = base - top;
+  const shaft = `M${pt(x - w / 2, top)}L${pt(x + w / 2, top)}L${pt(x + w * 0.56, base)}L${pt(x - w * 0.56, base)}Z`;
+  let out = shape(shaft, color, 6.5), fl = "";
+  for (let i = 1; i < 6; i++) fl += `M${pt(x - w / 2 + (w * i) / 6, top + 10)}L${pt(x - w * 0.56 + (w * 1.12 * i) / 6, base - 8)}`;
+  out += line(fl, 3, lines);
+  out += hatch(`M${pt(x + w * 0.16, top)}h${n(w * 0.4)}v${n(h)}h${n(-w * 0.4)}Z`, [x, top, x + w * 0.56, base], { gap: 12, angle: 28, color: lines, broken: 0.12 });
+  const slab = (cy, ww, hh) => shape(`M${pt(x - ww / 2, cy)}h${n(ww)}v${n(hh)}h${n(-ww)}Z`, color, 6) + line(`M${pt(x - ww / 2 + 8, cy + hh * 0.6)}h${n(ww - 16)}`, 2.6, lines);
+  out += slab(base - 14, w * 1.4, 34) + slab(base + 20, w * 1.7, 40);
+  // Capitel de folhas de lótus.
+  for (let i = -2; i <= 2; i++) {
+    const lx = x + i * w * 0.25;
+    out += shape(`M${pt(lx - w * 0.17, top + 6)}Q${pt(lx - w * 0.2 + i * 7, top - 62)} ${pt(lx + i * 13, top - 98)}Q${pt(lx + w * 0.2 + i * 7, top - 62)} ${pt(lx + w * 0.17, top + 6)}Z`, color, 5) + line(`M${pt(lx, top)}L${pt(lx + i * 10, top - 74)}M${pt(lx + 8, top)}L${pt(lx + 8 + i * 8, top - 46)}`, 2.6, lines);
+  }
+  return out + slab(top - 4, w * 1.2, 24) + slab(top - 132, w * 1.6, 38);
+}
+
+function tree(x, base, s) {
+  const P = (a, b) => pt(x + a * s, base + b * s);
+  const trunk = `M${P(-62, 14)}Q${P(-26, -20)} ${P(-24, -110)}Q${P(-30, -190)} ${P(-104, -240)}L${P(-84, -262)}Q${P(-26, -222)} ${P(-8, -196)}Q${P(-6, -260)} ${P(-14, -300)}L${P(18, -300)}Q${P(14, -240)} ${P(20, -200)}Q${P(50, -240)} ${P(98, -268)}L${P(112, -246)}Q${P(42, -190)} ${P(30, -110)}Q${P(32, -20)} ${P(76, 14)}Q${P(36, 4)} ${P(18, 18)}Q${P(-6, 2)} ${P(-24, 18)}Q${P(-40, 6)} ${P(-62, 14)}Z`;
+  let out = shape(trunk, C.ochre, 6) + hatch(trunk, [x - 20 * s, base - 300 * s, x + 80 * s, base], { gap: 9, angle: 82 });
+  const crown = [];
+  for (let i = 0; i < 17; i++) {
+    const a = (i / 17) * TAU;
+    crown.push([x + Math.cos(a) * 168 * s, base - (352 - Math.sin(a) * 112) * s, rnd(46, 66) * s]);
+  }
+  crown.push([x, base - 370 * s, 130 * s], [x - 90 * s, base - 350 * s, 100 * s], [x + 90 * s, base - 350 * s, 100 * s]);
+  out += blob(crown, C.dark, 6);
+  let leaves = "", light = "";
+  for (let i = 0; i < 330; i++) {
+    const a = rnd(0, TAU), q = Math.sqrt(rnd()), lx = x + Math.cos(a) * q * 205 * s, ly = base - (356 - Math.sin(a) * q * 150) * s, l = rnd(10, 18) * s;
+    const leaf = `M${pt(lx, ly)}q${pt(l * 0.5, -l)} ${pt(l * 1.3, -l * 0.2)}q${pt(-l * 0.5, l * 0.7)} ${pt(-l * 1.3, l * 0.2)}`;
+    if (lx < x + 40 * s && rnd() < 0.62) light += leaf; else leaves += leaf;
+  }
+  out += `<path d="${light}" fill="${C.green}" stroke="${C.ink}" stroke-width="2.2"/>` + line(leaves, 2.6);
+  for (let i = 0; i < 15; i++) {
+    const a = i * 2.399, q = Math.sqrt((i + 0.6) / 15) * 0.86, fx = x + Math.cos(a) * q * 200 * s, fy = base - (352 - Math.sin(a) * q * 138) * s;
+    out += `<circle cx="${n(fx)}" cy="${n(fy)}" r="${n(17 * s)}" fill="${C.red}" stroke="${C.ink}" stroke-width="4"/>` + line(`M${pt(fx + 5 * s, fy - 9 * s)}a${n(11 * s)} ${n(11 * s)} 0 0 1 0 ${n(18 * s)}M${pt(fx, fy - 16 * s)}q3 -8 9 -11`, 2.6);
+  }
+  return out;
+}
+
+function castle(x, base, s) {
+  const tower = (tx, w, h, roof) => {
+    const X = x + tx * s, B = base, T = base - h * s, ww = w * s, body = `M${pt(X, B)}V${n(T)}h${n(ww)}V${n(B)}Z`;
+    return shape(body, C.paper, 4.5) + hatch(`M${pt(X + ww * 0.55, B)}V${n(T)}h${n(ww * 0.45)}V${n(B)}Z`, [X, T, X + ww, B], { gap: 9, angle: 40 }) +
+      shape(`M${pt(X - 6 * s, T)}L${pt(X + ww / 2, T - roof * s)}L${pt(X + ww + 6 * s, T)}Z`, C.red, 4.5) + `<rect x="${n(X + ww * 0.28)}" y="${n(T + 20 * s)}" width="${n(9 * s)}" height="${n(20 * s)}" fill="${C.ink}"/>`;
+  };
+  return tower(-20, 34, 150, 62) + tower(62, 30, 118, 50) + tower(12, 56, 92, 0.1) + tower(24, 32, 176, 70);
+}
+
+function birds(list) {
+  return line(list.map(([x, y, s]) => `M${pt(x - 34 * s, y - 10 * s)}Q${pt(x - 14 * s, y - 24 * s)} ${pt(x, y)}Q${pt(x + 14 * s, y - 24 * s)} ${pt(x + 34 * s, y - 10 * s)}`).join(""), 5);
+}
+
+/** Roda de doze casas com as fases da lua. */
+function moonWheel(cx, cy, R) {
+  const ring = (r, fill, sw = 6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}"/>`;
+  let out = ring(R, C.orange, 8) + ring(R * 0.93, C.orange, 3.5);
+  let grain = "";
+  for (let i = 0; i < 180; i++) {
+    const a = (i / 180) * TAU;
+    grain += `M${pt(...polar(cx, cy, R * 0.945, a))}L${pt(...polar(cx, cy, R * 0.985, a))}`;
+  }
+  out += line(grain, 2.6);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU - Math.PI / 2, a0 = a - TAU / 24, a1 = a + TAU / 24;
+    const p = (r, t) => pt(...polar(cx, cy, r, t));
+    const wedge = `M${p(R * 0.42, a0)}L${p(R * 0.93, a0)}A${n(R * 0.93)} ${n(R * 0.93)} 0 0 1 ${p(R * 0.93, a1)}L${p(R * 0.42, a1)}Z`;
+    out += shape(wedge, i % 2 ? C.gold : C.orange, 5) + hatch(wedge, [cx - R, cy - R, cx + R, cy + R], { gap: 15, angle: i % 2 ? 48 : -42, color: i % 2 ? C.orange : C.red, sw: 2.6 });
+    const [mx, my] = polar(cx, cy, R * 0.72, a), r = R * 0.115, k = Math.cos((i / 12) * TAU);
+    out += `<circle cx="${n(mx)}" cy="${n(my)}" r="${n(r)}" fill="${C.ink}" stroke="${C.ink}" stroke-width="6"/>`;
+    // k = 1 lua nova, k = -1 lua cheia.
+    if (i !== 0) {
+      const wax = i < 6 ? 1 : 0, sweep = i < 6 ? (k > 0 ? 0 : 1) : k > 0 ? 1 : 0;
+      out += `<path d="M${pt(mx, my - r)}A${n(r)} ${n(r)} 0 0 ${wax} ${pt(mx, my + r)}A${n(Math.max(0.1, Math.abs(k) * r))} ${n(r)} 0 0 ${sweep} ${pt(mx, my - r)}Z" fill="${C.white}"/>`;
+    }
+  }
+  out += ring(R * 0.42, C.sky, 6) + ring(R * 0.385, C.sky, 3);
+  return out + sun(cx, cy, Math.round(R * 0.2), R * 0.365, { rays: 16, wavy: false });
+}
+
+const scenes = {
+  road: () => {
+    seed = 11;
+    return [
+      sky(C.sky, "#a6d5df"),
+      cloud(230, 250, 520, 170), cloud(1640, 210, 560, 180), cloud(2230, 430, 480, 170), cloud(330, 620, 420, 120),
+      sun(CX, 390, 158, 330),
+      birds([[1330, 420, 1], [1420, 370, 0.8], [1395, 480, 0.6]]),
+      mountains(1010, [[250, 700, 330], [2080, 640, 380], [1500, 690, 330], [620, 770, 270], [1160, 740, 290], [1800, 800, 240], [880, 850, 200]], C.sky, C.deep),
+      hill([[-40, 930], [300, 890], [700, 950], [1100, 900], [1600, 945], [2100, 880], [2440, 930]], C.green, "#a9b65c", { ticks: 210, depth: 190 }),
+      castle(1190, 912, 0.95),
+      hill([[-40, 1040], [420, 1090], [900, 1035], [1400, 1100], [1900, 1030], [2440, 1090]], C.dark, C.green, { ticks: 240, depth: 200 }),
+      hill([[-40, 1190], [500, 1140], [1000, 1200], [1600, 1150], [2440, 1220]], C.green, "#a9b65c", { ticks: 330, depth: 420, flowers: 26 }),
+      road([[1000, 922], [930, 975], [1010, 1030], [1060, 1090], [900, 1170], [780, 1270], [900, 1420], [1000, 1640]], 9, 175),
+      garland([[-20, 1560], [220, 1510], [470, 1580], [640, 1640]], 62), garland([[1330, 1640], [1600, 1540], [1950, 1580], [2420, 1500]], 62),
+    ];
+  },
+  garden: () => {
+    seed = 23;
+    return [
+      sky(C.yellow, "#f5e27c"),
+      sun(2130, 190, 120, 300, { fill: C.white, face: false }),
+      cloud(1650, 420, 440, 120, C.white), cloud(150, 330, 460, 140, C.white),
+      star(CX, 285, 78), star(CX - 165, 320, 32, 8, C.white), star(CX + 165, 320, 32, 8, C.white),
+      mountains(1020, [[120, 720, 330], [1720, 660, 380], [2230, 720, 330], [1400, 790, 260], [520, 820, 240]], C.sky, C.deep),
+      hill([[-40, 960], [350, 990], [CX, 850], [1350, 985], [1900, 930], [2440, 980]], C.green, "#a9b65c", { ticks: 280, depth: 230 }),
+      tree(CX, 868, 0.92),
+      hill([[-40, 1110], [500, 1060], [1000, 1110], [1600, 1050], [2440, 1120]], C.dark, C.green, { ticks: 230, depth: 200 }),
+      hill([[-40, 1230], [600, 1200], [1200, 1240], [1800, 1180], [2440, 1240]], C.green, "#a9b65c", { ticks: 330, depth: 400, flowers: 34 }),
+      road([[CX + 20, 880], [CX - 20, 940], [CX + 50, 1030], [CX - 30, 1150], [CX + 10, 1330], [CX - 40, 1640]], 12, 190),
+      pillar(CX - 310, 390, 1240, 118, "#2a2528", C.grey), pillar(CX + 310, 390, 1240, 118, C.paper, C.ink),
+      garland([[CX - 400, 245], [CX - 230, 232], [CX - 90, 175], [CX + 90, 175], [CX + 230, 232], [CX + 400, 245]], 58, 1.1),
+      garland([[CX - 372, 260], [CX - 385, 390], [CX - 365, 540]], 46), garland([[CX + 372, 260], [CX + 385, 390], [CX + 365, 500]], 46),
+      garland([[-20, 1530], [260, 1570], [520, 1510], [640, 1640]], 62), garland([[1120, 1640], [1450, 1540], [1900, 1580], [2420, 1510]], 62),
+    ];
+  },
+  wheel: () => {
+    seed = 37;
+    const stars = [[110, 120, 44], [380, 560, 34], [1430, 130, 46], [1700, 330, 34], [1980, 120, 52], [2280, 300, 40], [1500, 640, 30], [2120, 560, 32], [90, 480, 30]];
+    return [
+      sky("#5f9fb6", "#7fb8ca"),
+      ...stars.map(([x, y, r]) => star(x, y, r, 8, C.white)),
+      cloud(300, 330, 480, 190), cloud(1400, 390, 500, 190), cloud(2150, 430, 560, 180), cloud(1800, 660, 420, 130),
+      mountains(1080, [[180, 830, 300], [2200, 770, 340], [1800, 850, 280], [1430, 880, 230]], C.grey, "#8d8480"),
+      water(1060, 1660),
+      moonWheel(CX, 470, 330),
+      cloud(CX - 330, 800, 520, 200), cloud(CX + 340, 815, 540, 210), cloud(CX, 880, 520, 180),
+      hill([[-40, 1420], [350, 1380], [700, 1490], [1100, 1560], [1600, 1500], [2050, 1390], [2440, 1420]], C.dark, C.green, { ticks: 190, depth: 220, flowers: 12 }),
+    ];
+  },
+};
+
+const wobble = `<filter id="hand" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${W + 40}" height="${H + 40}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="13" xChannelSelector="R" yChannelSelector="G" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="c"/><feDisplacementMap in="b" in2="c" scale="5" xChannelSelector="G" yChannelSelector="R"/></filter>`;
+// Grão do papel e falhas de tinta por cima de tudo.
+const paperSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 0.98 0 0 0 0 0.93 0 0 0 0 0.84 1.5 0 0 0 -0.68"/></filter><rect width="${W}" height="${H}" filter="url(#g)"/></svg>`;
+
+const paper = await sharp(Buffer.from(paperSvg)).png().toBuffer();
+
+const only = process.argv[2];
+await Promise.all(
+  Object.entries(scenes).filter(([name]) => !only || only === name).map(async ([name, draw]) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W + 40}" height="${H + 40}" viewBox="-20 -20 ${W + 40} ${H + 40}"><defs>${wobble}</defs><g filter="url(#hand)"><g stroke-linejoin="round" stroke-linecap="round">${draw().join("")}</g></g></svg>`;
+    const flat = await sharp(Buffer.from(svg), { unlimited: true }).extract({ left: 20, top: 20, width: W, height: H }).removeAlpha().png().toBuffer();
+    await sharp(flat).composite([{ input: paper }]).jpeg({ quality: 84, mozjpeg: true }).toFile(`src/scenes/${name}.jpg`);
+  }),
+);
