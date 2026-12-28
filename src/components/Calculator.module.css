@@ -624,6 +624,11 @@
       animation-range: calc(var(--travel) * 0.8) var(--travel);
     }
 
+    /* O nome só entra na faixa depois que o título da leitura passa por trás dela. */
+    .caption {
+      animation-range: calc(var(--travel) + 5rem) calc(var(--travel) + 8rem);
+    }
+
     .stage .card {
       animation-name: shrink;
       animation-range: 0px var(--travel);
