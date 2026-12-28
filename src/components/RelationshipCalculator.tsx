@@ -5,7 +5,8 @@ import { ARCANA } from "@/lib/arcana";
 import { relationshipArcanum } from "@/lib/calc";
 import { BirthDateFields, EMPTY_DATE, readBirthDate } from "./BirthDateFields";
 import { Hero } from "./Hero";
-import { backToForm, Card, Plate, Spread, Stage, Sum } from "./Reading";
+import { Person } from "./Person";
+import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 const PEOPLE = ["Primeira pessoa", "Segunda pessoa"];
@@ -41,14 +42,8 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
           <Sum reduction={result} />
         </Plate>
         <div className={styles.pair}>
-          {result.people.map(({ arcanum }, i) => (
-            <div key={PEOPLE[i]} className={styles.person}>
-              <h3>{PEOPLE[i]}</h3>
-              <Card arcanum={arcanum} />
-              <p>
-                {ARCANA[arcanum].name} ({ARCANA[arcanum].numeral})
-              </p>
-            </div>
+          {result.people.map((reduction, i) => (
+            <Person key={PEOPLE[i]} label={PEOPLE[i]} reduction={reduction} />
           ))}
         </div>
       </Spread>

@@ -122,6 +122,98 @@
   width: min(100%, 8.5rem);
 }
 
+.person {
+  cursor: pointer;
+}
+
+.person button {
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  font: 1.05rem var(--display);
+  color: inherit;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Leitura de uma das pessoas, por cima da página. */
+.details {
+  /* Aqui não há maço: a carta vira assim que a janela abre. */
+  --shuffle: 0.15s;
+  width: min(100% - 1.5rem, 46rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem - var(--safe-bottom));
+  margin: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+
+.details::backdrop {
+  background: rgb(23 18 15 / 0.55);
+}
+
+.detailsTop {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: var(--nav-height);
+  display: flex;
+  justify-content: space-between;
+  font: 1.25rem/1 var(--display);
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+
+.detailsTop span {
+  align-self: center;
+  padding: 0 1rem;
+}
+
+.detailsTop button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 1rem;
+  font: 1.15rem/1 var(--display);
+  color: inherit;
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.detailsTop button:focus-visible {
+  outline-offset: -5px;
+}
+
+.detailsBody {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.1rem 1.5rem;
+}
+
+.detailsBody .card {
+  width: min(11rem, 30dvh);
+}
+
+@media (min-width: 640px) {
+  .detailsBody {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+  }
+
+  .detailsBody .card {
+    width: 100%;
+  }
+}
+
 .person h3 {
   font: 400 1.2rem/1.2 var(--display);
 }
@@ -241,7 +333,7 @@
 
 /* A leitura espera a carta virar para não entregar o resultado. */
 .spread .plate,
-.person h3 + .card + p {
+.person h3 + .card ~ * {
   animation: appear 0.5s calc(var(--shuffle) + 0.55s) backwards;
 }
 
@@ -274,6 +366,7 @@
 .plate h1,
 .numeral,
 .plate h2,
+.detailsBody h2,
 .keywords {
   text-align: center;
 }
@@ -287,7 +380,8 @@
   font: 1.25rem/1 var(--display);
 }
 
-.plate h2 {
+.plate h2,
+.detailsBody h2 {
   margin-top: 0.35rem;
   font: 400 clamp(1.6rem, 7vw, 2.1rem) / 1.1 var(--display);
   text-transform: uppercase;
@@ -392,7 +486,9 @@
 }
 
 @media (hover: hover) {
-  .action:hover {
+  .action:hover,
+  .person:hover button,
+  .detailsTop button:hover {
     background: var(--sky);
   }
 }
@@ -456,7 +552,7 @@
   }
 
   .person .card {
-    width: min(100%, 8.5rem, calc((100vh - var(--nav-height) - 18.5rem) * 0.29));
+    width: min(100%, 8.5rem, calc((100vh - var(--nav-height) - 22rem) * 0.29));
   }
 }
 
@@ -560,7 +656,7 @@
   .back,
   .face,
   .spread .plate,
-  .person h3 + .card + p {
+  .person h3 + .card ~ * {
     animation: none;
   }
 }
