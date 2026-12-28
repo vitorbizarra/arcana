@@ -138,7 +138,7 @@ export function Plate({
     <article className={styles.plate}>
       <h1>{title}</h1>
       <p className={styles.numeral}>{card.numeral}</p>
-      <h2>{card.name}.</h2>
+      <h2>{card.name}</h2>
       <p className={styles.keywords}>{card.keywords}</p>
       {children}
       <div className={styles.actions}>

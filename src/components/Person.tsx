@@ -47,7 +47,7 @@ export function Person({ label, reduction }: { label: string; reduction: Reducti
           <Card arcanum={reduction.arcanum} />
           <div>
             <p className={styles.numeral}>{numeral}</p>
-            <h2>{name}.</h2>
+            <h2>{name}</h2>
             <p className={styles.keywords}>{keywords}</p>
             <p className={styles.text}>{personal}</p>
             <Sum reduction={reduction} />

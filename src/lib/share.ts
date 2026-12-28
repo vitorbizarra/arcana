@@ -46,7 +46,7 @@ const loadFont = (family: string) => document.fonts.load(`40px ${family}`).catch
 /** Imagem vertical para stories. Não leva data de nascimento. */
 export async function drawStory(kind: ShareKind, arcanum: number): Promise<File> {
   const { label, scene } = KINDS[kind];
-  const { name, numeral, keywords } = ARCANA[arcanum];
+  const { name, keywords } = ARCANA[arcanum];
   const css = getComputedStyle(document.documentElement);
   const color = (token: string) => css.getPropertyValue(token).trim();
   const display = color("--font-display");
@@ -94,7 +94,7 @@ export async function drawStory(kind: ShareKind, arcanum: number): Promise<File>
     while (ctx.measureText(text).width > W - 300);
     ctx.fillText(text, W / 2, y);
   };
-  write(`${label} · ${numeral}`, 1396, 42, display);
+  write(label, 1396, 42, display);
   write(name.toUpperCase(), 1484, 82, display);
   write(keywords, 1552, 42, body, "--red-deep");
   write(new URL(SITE_URL).host, 1622, 34, body);

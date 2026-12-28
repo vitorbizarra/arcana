@@ -72,7 +72,7 @@ export default function Home() {
       <Hero
         wide
         title="Arcana"
-        lede="Descubra as cartas da sua vida, do seu ano e dos seus encontros."
+        lede="Três cartas do tarot, calculadas pela data de nascimento."
       >
         <WarmScenes sources={NEXT_SCENES} />
         <div className={styles.doors}>
