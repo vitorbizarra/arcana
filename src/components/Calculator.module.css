@@ -204,13 +204,16 @@
 @media (min-width: 640px) {
   .detailsBody {
     grid-template-columns: 15rem minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     gap: 2rem;
     padding: 2rem;
   }
 
+  /* A carta acompanha a leitura; a largura respeita a altura para ela nunca ser cortada. */
   .detailsBody .card {
-    width: 100%;
+    position: sticky;
+    top: calc(var(--nav-height) + 2rem);
+    width: min(100%, (100dvh - var(--nav-height) - 6rem) * 0.58);
   }
 }
 
@@ -413,9 +416,6 @@
   margin-top: 1.1rem;
 }
 
-.math,
-.next {
-  text-wrap: pretty;
 .areas {
   display: grid;
   gap: 1rem;
@@ -445,6 +445,9 @@
   border: 2px solid var(--ink);
 }
 
+.math,
+.next {
+  text-wrap: pretty;
   margin-top: 1.1rem;
   padding-top: 0.8rem;
   border-top: 1.5px solid var(--ink);
@@ -522,7 +525,7 @@
   }
 }
 
-/* No desktop a carta fica ao lado da leitura e tudo cabe em uma tela. */
+/* No desktop a carta fica ao lado da leitura e segue visível durante a rolagem. */
 @media (min-width: 960px) {
   .spread {
     min-height: calc(100vh - var(--nav-height));
@@ -576,6 +579,9 @@
   }
 
   .pair {
+    position: sticky;
+    top: calc(var(--nav-height) + 2.5rem);
+    align-self: start;
     grid-column: auto;
     grid-template-columns: 11rem;
   }
