@@ -1,0 +1,154 @@
+.bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: var(--nav-height);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+
+.bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  font: 1.5rem/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 1rem;
+  font: 1.15rem/1 var(--display);
+  color: inherit;
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.bar a:focus-visible,
+.toggle:focus-visible {
+  outline-color: var(--red);
+  outline-offset: -5px;
+}
+
+.tabs {
+  display: none;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(84vw, 21rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-left: 3px solid var(--ink);
+  transform: translateX(100%);
+  transition:
+    transform 0.28s ease-out,
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
+}
+
+.drawer[open] {
+  transform: none;
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+}
+
+.drawer::backdrop {
+  background: rgb(23 18 15 / 0.55);
+}
+
+.panel {
+  min-height: 100%;
+}
+
+.top {
+  height: var(--nav-height);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--ink);
+}
+
+.top > span {
+  align-self: center;
+  padding: 0 1rem;
+  font: 1.5rem/1 var(--display);
+}
+
+.links {
+  display: grid;
+}
+
+.links a {
+  padding: 1.05rem 1rem;
+  font: 1.35rem/1.2 var(--display);
+  border-bottom: 2px solid var(--ink);
+}
+
+.links a[aria-current],
+.tabs a[aria-current] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+@media (hover: hover) {
+  .links a:not([aria-current]):hover,
+  .tabs a:not([aria-current]):hover,
+  .toggle:hover {
+    background: var(--sky);
+  }
+}
+
+@media (min-width: 960px) {
+  .bar > .toggle,
+  .drawer {
+    display: none;
+  }
+
+  .brand {
+    padding: 0 clamp(1.5rem, 3vw, 3rem);
+    font-size: 1.75rem;
+  }
+
+  .tabs {
+    display: flex;
+  }
+
+  .tabs a {
+    display: grid;
+    place-items: center;
+    padding: 0 clamp(1rem, 2vw, 2rem);
+    font: 1.15rem/1.2 var(--display);
+    border-left: 2px solid var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition: none;
+  }
+}

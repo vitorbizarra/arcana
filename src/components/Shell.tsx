@@ -1,16 +1,10 @@
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Nav, type PageHref } from "./Nav";
 import styles from "./Shell.module.css";
 
-const PAGES = [
-  { href: "/", label: "Início" },
-  { href: "/arcano-pessoal", label: "Arcano pessoal" },
-  { href: "/arcano-anual", label: "Arcano anual" },
-] as const;
-
 type Props = {
-  current: (typeof PAGES)[number]["href"];
+  current: PageHref;
   /** Cenário original da página, gerado por scripts/scenes.mjs. */
   scene: StaticImageData;
   method: ReactNode;
@@ -31,13 +25,7 @@ export function Shell({ current, scene, method, children }: Props) {
         />
       </div>
       <div className={styles.content}>
-        <nav aria-label="Principal" className={styles.nav}>
-          {PAGES.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={href === current ? "page" : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <Nav current={current} />
         <main>{children}</main>
         <footer className={styles.method}>
           <h2>Como o cálculo é feito</h2>

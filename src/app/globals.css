@@ -22,6 +22,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Trava a rolagem da página enquanto o menu está aberto. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   min-height: 100vh;
   color: var(--ink);
