@@ -31,21 +31,34 @@ export function compareDates(a: CivilDate, b: CivilDate) {
   return a.year - b.year || a.month - b.month || a.day - b.day;
 }
 
-/** Soma os algarismos da data e reduz até chegar a no máximo 22. */
-export function reduceDate({ day, month, year }: CivilDate): Reduction {
-  const steps: string[] = [];
-  let text = pad(day, 2) + pad(month, 2) + pad(year, 4);
-  let total: number;
-  do {
-    const digits = digitsOf(text);
-    total = digits.reduce((sum, d) => sum + d, 0);
-    steps.push(`${digits.join("+")} = ${total}`);
-    text = String(total);
-  } while (total > 22);
+function sumStep(terms: number[]) {
+  const total = terms.reduce((sum, term) => sum + term, 0);
+  return { total, step: `${terms.join("+")} = ${total}` };
+}
+
+/** Soma os termos e, enquanto o total passar de 22, soma os algarismos dele. */
+function reduceSum(terms: number[]): Reduction {
+  let { total, step } = sumStep(terms);
+  const steps = [step];
+  while (total > 22) {
+    ({ total, step } = sumStep(digitsOf(String(total))));
+    steps.push(step);
+  }
   return { arcanum: total % 22, steps };
 }
 
+/** Soma os algarismos da data e reduz até chegar a no máximo 22. */
+export function reduceDate({ day, month, year }: CivilDate): Reduction {
+  return reduceSum(digitsOf(pad(day, 2) + pad(month, 2) + pad(year, 4)));
+}
+
 export const personalArcanum = reduceDate;
+
+/** Soma os arcanos pessoais das duas pessoas. Na conta, o Louco vale 22. */
+export function relationshipArcanum(first: CivilDate, second: CivilDate) {
+  const people = [personalArcanum(first), personalArcanum(second)] as const;
+  return { people, ...reduceSum(people.map(({ arcanum }) => arcanum || 22)) };
+}
 
 /** Aniversário no ano pedido. 29/02 passa a 01/03 em anos não bissextos. */
 export function birthdayIn(birth: CivilDate, year: number): CivilDate {

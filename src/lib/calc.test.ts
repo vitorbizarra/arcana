@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { annualCycle, currentCycle, formatDate, isValidDate, personalArcanum } from "./calc.ts";
+import { annualCycle, currentCycle, formatDate, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
 
 const d = (day: number, month: number, year: number) => ({ day, month, year });
 
@@ -16,6 +16,17 @@ test("22 corresponde ao Louco e 21 não é reduzido", () => {
   assert.equal(personalArcanum(d(1, 1, 1983)).arcanum, 5);
   assert.equal(personalArcanum(d(1, 1, 1982)).arcanum, 0);
   assert.equal(personalArcanum(d(1, 1, 1981)).arcanum, 21);
+});
+
+test("arcano do relacionamento soma os dois arcanos pessoais", () => {
+  const lovers = d(15, 8, 1990); // 6
+  const fool = d(1, 1, 1982); // 22
+  const world = d(1, 1, 1981); // 21
+  assert.deepEqual(relationshipArcanum(lovers, lovers).steps, ["6+6 = 12"]);
+  assert.equal(relationshipArcanum(lovers, lovers).arcanum, 12);
+  assert.deepEqual(relationshipArcanum(lovers, fool).steps, ["6+22 = 28", "2+8 = 10"]);
+  assert.deepEqual(relationshipArcanum(fool, fool).steps, ["22+22 = 44", "4+4 = 8"]);
+  assert.equal(relationshipArcanum(world, lovers).arcanum, relationshipArcanum(lovers, world).arcanum);
 });
 
 test("ciclo anual vira no dia do aniversário", () => {
