@@ -12,7 +12,11 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
 };
 
-export const viewport: Viewport = { themeColor: "#f1e8dc" };
+export const viewport: Viewport = {
+  themeColor: "#f1e8dc",
+  // O cenário ocupa também a área da barra de gestos do celular.
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

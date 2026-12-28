@@ -7,6 +7,10 @@
   --ink: #17120f;
   --display: var(--font-display), serif;
   --nav-height: 3.25rem;
+  /* Valor fixo da área da barra de gestos: não muda durante a rolagem. */
+  --safe-bottom: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
 
