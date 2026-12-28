@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { ARCANA } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
-import { Card, Sum } from "./Reading";
+import { PERSONAL } from "@/lib/readings/personal";
+import { Card, Interpretation, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 /** Carta de uma pessoa do relacionamento. Abre a leitura do arcano pessoal dela. */
@@ -49,7 +50,7 @@ export function Person({ label, reduction }: { label: string; reduction: Reducti
             <p className={styles.numeral}>{numeral}</p>
             <h2>{name}</h2>
             <p className={styles.keywords}>{keywords}</p>
-            <p className={styles.text}>{personal}</p>
+            <Interpretation opening={personal} reading={PERSONAL[reduction.arcanum]} />
             <Sum reduction={reduction} />
           </div>
         </div>

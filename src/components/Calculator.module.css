@@ -416,6 +416,35 @@
 .math,
 .next {
   text-wrap: pretty;
+.areas {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.areas h3,
+.tip h3 {
+  font: 400 1.25rem/1.3 var(--display);
+}
+
+.areas h3 {
+  color: var(--red-deep);
+}
+
+.areas p,
+.tip p {
+  text-wrap: pretty;
+}
+
+.tip {
+  margin-top: 1.25rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+}
+
   margin-top: 1.1rem;
   padding-top: 0.8rem;
   border-top: 1.5px solid var(--ink);

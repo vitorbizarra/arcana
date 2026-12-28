@@ -13,12 +13,16 @@ import {
   type Reduction,
 } from "@/lib/calc";
 import { spinWheel } from "@/lib/motion";
+import { ANNUAL } from "@/lib/readings/annual";
+import { PERSONAL } from "@/lib/readings/personal";
 import { BirthDateFields, EMPTY_DATE, readBirthDate, today } from "./BirthDateFields";
 import { Hero } from "./Hero";
-import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { backToForm, Interpretation, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 type Kind = "personal" | "annual";
+
+const READINGS = { personal: PERSONAL, annual: ANNUAL };
 
 type Result = {
   birth: CivilDate;
@@ -95,7 +99,10 @@ function Reading({ kind, title, result: { reduction, cycle }, onReset }: Reading
           <p>Vale até {formatDate(cycle.current.end)}.</p>
         </div>
       )}
-      <p className={styles.text}>{ARCANA[reduction.arcanum][kind]}</p>
+      <Interpretation
+        opening={ARCANA[reduction.arcanum][kind]}
+        reading={READINGS[kind][reduction.arcanum]}
+      />
       <Sum reduction={reduction} />
       {cycle && next && (
         <section className={styles.next}>

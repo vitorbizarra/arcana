@@ -3,10 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { ARCANA } from "@/lib/arcana";
 import { relationshipArcanum } from "@/lib/calc";
+import { RELATIONSHIP } from "@/lib/readings/relationship";
 import { BirthDateFields, EMPTY_DATE, readBirthDate } from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Person } from "./Person";
-import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { backToForm, Interpretation, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 const PEOPLE = ["Primeira pessoa", "Segunda pessoa"];
@@ -38,7 +39,10 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
           arcanum={result.arcanum}
           onReset={() => backToForm(() => setResult(null))}
         >
-          <p className={styles.text}>{ARCANA[result.arcanum].relationship}</p>
+          <Interpretation
+            opening={ARCANA[result.arcanum].relationship}
+            reading={RELATIONSHIP[result.arcanum]}
+          />
           <Sum reduction={result} />
         </Plate>
         <div className={styles.pair}>
