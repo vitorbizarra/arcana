@@ -12,32 +12,35 @@
   <img src="https://img.shields.io/badge/TypeScript-8fcde0?style=for-the-badge&logo=typescript&logoColor=17120f" alt="TypeScript">
 </p>
 
-Enter your birth date and a card turns over. Arcana finds the Major Arcana card that stays with you
-for life and the one that rules your current year, shows the sum behind each, and tells you the exact
-day your yearly reading begins. The site is in Brazilian Portuguese and designed for phones first.
+Enter a birth date and a card turns over. Arcana finds the Major Arcana card that stays with you for
+life, the one that rules your current year, and the one born when two people meet. It shows the sum
+behind each card and tells you the exact day your yearly reading begins. The site is in Brazilian
+Portuguese and designed for phones first.
 
 <p align="center">
-  <img src="docs/pages.jpg" alt="Three phone screens framed as tarot cards: the home page, the personal arcanum form and an annual reading showing The Lovers." width="100%">
+  <img src="docs/pages.jpg" alt="Four phone screens framed as tarot cards: the home page, the personal arcanum form, an annual reading showing The Lovers and the relationship arcanum form." width="100%">
 </p>
 
-## I · The two arcana
+## I · The three arcana
 
-|  | Personal arcanum | Annual arcanum |
-| :-- | :-- | :-- |
-| **Page** | [`/arcano-pessoal`](https://arcana-orcin-nine.vercel.app/arcano-pessoal) | [`/arcano-anual`](https://arcana-orcin-nine.vercel.app/arcano-anual) |
-| **Adds up** | Day, month and year of birth | Day and month of birth, year of your last birthday |
-| **Lasts** | A lifetime | From one birthday to the eve of the next |
+|  | Personal | Annual | Relationship |
+| :-- | :-- | :-- | :-- |
+| **Page** | [`/arcano-pessoal`](https://arcana-orcin-nine.vercel.app/arcano-pessoal) | [`/arcano-anual`](https://arcana-orcin-nine.vercel.app/arcano-anual) | [`/arcano-do-relacionamento`](https://arcana-orcin-nine.vercel.app/arcano-do-relacionamento) |
+| **Adds up** | Day, month and year of birth | Day and month of birth, year of your last birthday | The personal arcana of two people |
+| **Lasts** | A lifetime | From one birthday to the eve of the next | As long as the bond does |
 
 ## II · The reckoning
 
-Add every digit of the date. If the total is above 22, add its digits again.
+Add every digit of the date. If the total is above 22, add its digits again. For a relationship, add
+the two personal arcana instead.
 
 ```text
-Personal · born 15/08/1990             1+5+0+8+1+9+9+0 = 33  →  3+3 = 6   VI · The Lovers
-Annual   · born 28/12, last in 2025    2+8+1+2+2+0+2+5 = 22               0  · The Fool
+Personal     · born 15/08/1990            1+5+0+8+1+9+9+0 = 33  →  3+3 = 6    VI · The Lovers
+Annual       · born 28/12, last in 2025   2+8+1+2+2+0+2+5 = 22                0  · The Fool
+Relationship · The Lovers and The Fool    6+22 = 28             →  2+8 = 10   X  · Wheel of Fortune
 ```
 
-- **22 is The Fool**, the card numbered zero.
+- **22 is The Fool**, the card numbered zero. In a relationship sum it still counts as 22.
 - **The year turns on your birthday**, not on January 1.
 - **Born on February 29?** In common years, your reading begins on March 1.
 - **Strength is VIII and Justice is XI**, as in the Rider-Waite-Smith deck.
@@ -74,7 +77,7 @@ Then open [localhost:3000](http://localhost:3000).
 
 | Path | Contents |
 | :-- | :-- |
-| [`src/app`](src/app) | The three pages |
+| [`src/app`](src/app) | The four pages |
 | [`src/lib/calc.ts`](src/lib/calc.ts) | Digit sums and birthday-to-birthday cycles |
 | [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names and readings for the 22 arcana |
 | [`scripts/scenes.mjs`](scripts/scenes.mjs) | The program that draws the backgrounds |
@@ -86,9 +89,11 @@ Then open [localhost:3000](http://localhost:3000).
 The backgrounds are original. A script draws them with wavering ink outlines, hatching, flat color
 and paper grain, borrowing the visual language of the deck without copying any card.
 
-| <img src="src/scenes/road.jpg" alt="A road winding from a sun with a face toward a castle and mountains"> | <img src="src/scenes/garden.jpg" alt="A fruit tree between a dark and a light pillar joined by a rose garland"> | <img src="src/scenes/wheel.jpg" alt="A wheel of twelve moon phases among clouds above the sea"> |
-| :-: | :-: | :-: |
-| **THE ROAD.** | **THE GARDEN.** | **THE WHEEL.** |
+| <img src="src/scenes/road.jpg" alt="A road winding from a sun with a face toward a castle and mountains"> | <img src="src/scenes/garden.jpg" alt="A fruit tree between a dark and a light pillar joined by a rose garland"> |
+| :-: | :-: |
+| **THE ROAD.** | **THE GARDEN.** |
+| <img src="src/scenes/wheel.jpg" alt="A wheel of twelve moon phases among clouds above the sea"> | <img src="src/scenes/union.jpg" alt="Two streams joining into one river between two trees, under the sun and the moon"> |
+| **THE WHEEL.** | **THE UNION.** |
 
 ## Credits
 
