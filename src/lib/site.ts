@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://arcana-orcin-nine.vercel.app";
 export const SITE_NAME = "Arcana";
+export const AUTHOR_URL = "https://github.com/vitorbizarra";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/vitor-bizarra/";
+export const REPO_URL = `${AUTHOR_URL}/arcana`;
 
 type Page = { title: string; description: string; path: string };
 
