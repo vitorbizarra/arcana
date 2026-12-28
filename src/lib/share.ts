@@ -15,15 +15,21 @@ const KINDS = {
 const W = 1080;
 const H = 1920;
 
-async function load(src: string) {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
+/** Usa onload porque decode() pode recusar imagens válidas quando falta memória no celular. */
+function load(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`imagem ${src.split(/[?#]/)[0].split("/").pop()}`));
+    image.src = src;
+  });
 }
 
+/** Sem a fonte, a imagem ainda sai, com a fonte reserva. */
+const loadFont = (family: string) => document.fonts.load(`40px ${family}`).catch(() => []);
+
 /** Imagem vertical para stories. Não leva data de nascimento. */
-async function drawStory(kind: ShareKind, arcanum: number): Promise<File> {
+export async function drawStory(kind: ShareKind, arcanum: number): Promise<File> {
   const { label, scene } = KINDS[kind];
   const { name, numeral, keywords } = ARCANA[arcanum];
   const css = getComputedStyle(document.documentElement);
@@ -33,8 +39,8 @@ async function drawStory(kind: ShareKind, arcanum: number): Promise<File> {
   const [background, card] = await Promise.all([
     load(scene.src),
     load(cardImage(arcanum)),
-    document.fonts.load(`40px ${display}`),
-    document.fonts.load(`40px ${body}`),
+    loadFont(display),
+    loadFont(body),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -83,10 +89,13 @@ async function drawStory(kind: ShareKind, arcanum: number): Promise<File> {
   return new File([blob], "meu-arcano.jpg", { type: "image/jpeg" });
 }
 
-/** Abre o compartilhamento do aparelho ou, sem ele, salva a imagem. */
-export async function shareStory(kind: ShareKind, arcanum: number): Promise<"shared" | "saved"> {
-  const file = await drawStory(kind, arcanum);
+/**
+ * Abre o compartilhamento do aparelho ou, sem ele, salva a imagem. Devolve "ready"
+ * quando o toque já expirou e o navegador exige outro para abrir o compartilhamento.
+ */
+export async function shareStory(file: File): Promise<"shared" | "saved" | "ready"> {
   if (navigator.canShare?.({ files: [file] })) {
+    if (navigator.userActivation?.isActive === false) return "ready";
     try {
       await navigator.share({ files: [file] });
       return "shared";
