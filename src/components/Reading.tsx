@@ -2,29 +2,39 @@
 
 import Image from "next/image";
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { ARCANA, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
 import { reducedMotion } from "@/lib/motion";
 import type { ShareKind } from "@/lib/share";
 import { CardBack } from "./CardBack";
+import { HERO_ID } from "./Hero";
 import { ShareButton } from "./ShareButton";
 import styles from "./Calculator.module.css";
 
-/** Área do resultado. Recebe o foco e entra na tela assim que aparece. */
+/** Formulário e leitura ocupam o mesmo lugar: quem entra recebe o foco no topo da página. */
+function enter(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+export function backToForm(clearResult: () => void) {
+  flushSync(clearResult);
+  enter(document.getElementById(HERO_ID));
+}
+
+/** Área do resultado, no lugar do formulário. */
 export function Spread({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-    ref.current?.scrollIntoView({ block: "start" });
-  }, []);
+  useLayoutEffect(() => enter(ref.current), []);
 
   return (
     <section ref={ref} tabIndex={-1} className={styles.spread} aria-label={label}>
@@ -96,27 +106,46 @@ export function Card({ arcanum, shuffle }: { arcanum: number; shuffle?: boolean 
   );
 }
 
+/** Carta principal. No celular ela encolhe com a rolagem e segue presa no topo com o nome. */
+export function Stage({ arcanum }: { arcanum: number }) {
+  const { name, numeral } = ARCANA[arcanum];
+  return (
+    <div className={styles.stage}>
+      <Card arcanum={arcanum} shuffle />
+      <p className={styles.caption} aria-hidden="true">
+        <span>{numeral}</span>
+        {name}
+      </p>
+    </div>
+  );
+}
+
 export function Plate({
   kind,
+  title,
   arcanum,
+  onReset,
   children,
 }: {
   kind: ShareKind;
+  title: string;
   arcanum: number;
+  onReset: () => void;
   children: ReactNode;
 }) {
   const card = ARCANA[arcanum];
   return (
     <article className={styles.plate}>
+      <h1>{title}</h1>
       <p className={styles.numeral}>{card.numeral}</p>
       <h2>{card.name}.</h2>
       <p className={styles.keywords}>{card.keywords}</p>
       {children}
       <div className={styles.actions}>
         <ShareButton kind={kind} arcanum={arcanum} />
-        <a className={styles.action} href="#calcular">
+        <button type="button" className={styles.action} onClick={onReset}>
           Calcular outra data
-        </a>
+        </button>
       </div>
     </article>
   );

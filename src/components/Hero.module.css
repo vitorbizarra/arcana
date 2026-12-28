@@ -5,6 +5,7 @@
   justify-content: flex-end;
   padding: 11rem calc(0.75rem + var(--safe-right)) calc(0.75rem + var(--safe-bottom))
     calc(0.75rem + var(--safe-left));
+  outline: none;
 }
 
 .plate {

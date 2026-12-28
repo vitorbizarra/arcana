@@ -14,13 +14,12 @@ import {
 import { spinWheel } from "@/lib/motion";
 import { BirthDateFields, EMPTY_DATE, readBirthDate, today } from "./BirthDateFields";
 import { Hero } from "./Hero";
-import { Card, Sum, Plate, Spread } from "./Reading";
+import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 type Kind = "personal" | "annual";
 
 type Result = {
-  id: number;
   birth: CivilDate;
   reduction: Reduction;
   cycle?: { current: AnnualCycle; next: AnnualCycle };
@@ -38,49 +37,55 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
       setError(error);
       return;
     }
-    const id = (result?.id ?? 0) + 1;
     if (kind === "personal") {
-      setResult({ id, birth, reduction: personalArcanum(birth) });
+      setResult({ birth, reduction: personalArcanum(birth) });
       return;
     }
     spinWheel();
     const current = currentCycle(birth, today());
     const next = annualCycle(birth, current.start.year + 1);
-    setResult({ id, birth, reduction: current, cycle: { current, next } });
+    setResult({ birth, reduction: current, cycle: { current, next } });
+  }
+
+  if (result) {
+    return (
+      <Spread label={`Arcano de quem nasceu em ${formatDate(result.birth)}`}>
+        <Stage arcanum={result.reduction.arcanum} />
+        <Reading
+          kind={kind}
+          title={title}
+          result={result}
+          onReset={() => backToForm(() => setResult(null))}
+        />
+      </Spread>
+    );
   }
 
   return (
-    <>
-      <Hero title={title} lede={lede}>
-        <form className={styles.form} onSubmit={submit} noValidate>
-          <BirthDateFields
-            legend="Data de nascimento"
-            values={values}
-            error={error}
-            autoComplete
-            onChange={(next) => {
-              setValues(next);
-              setError("");
-            }}
-          />
-          <button type="submit">Revelar arcano</button>
-        </form>
-      </Hero>
-
-      {result && (
-        <Spread key={result.id} label={`Arcano de quem nasceu em ${formatDate(result.birth)}`}>
-          <Card arcanum={result.reduction.arcanum} shuffle />
-          <Reading kind={kind} result={result} />
-        </Spread>
-      )}
-    </>
+    <Hero title={title} lede={lede}>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <BirthDateFields
+          legend="Data de nascimento"
+          values={values}
+          error={error}
+          autoComplete
+          onChange={(next) => {
+            setValues(next);
+            setError("");
+          }}
+        />
+        <button type="submit">Revelar arcano</button>
+      </form>
+    </Hero>
   );
 }
 
-function Reading({ kind, result: { reduction, cycle } }: { kind: Kind; result: Result }) {
+type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
+
+function Reading({ kind, title, result: { reduction, cycle }, onReset }: ReadingProps) {
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
-    <Plate kind={kind} arcanum={reduction.arcanum}>
+    <Plate kind={kind} title={title} arcanum={reduction.arcanum} onReset={onReset}>
       {cycle && (
         <div className={styles.period}>
           <p>

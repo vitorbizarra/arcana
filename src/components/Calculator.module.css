@@ -69,16 +69,32 @@
 }
 
 .spread {
-  /* O maço espera a página rolar até ele; a carta vira quando ele para. */
-  --wait: 0.5s;
-  --shuffle: 1.8s;
+  --wait: 0.2s;
+  --shuffle: 1.5s;
   /* As cartas do maço não podem criar rolagem lateral. */
   overflow-x: clip;
-  padding: 1.5rem 0.75rem;
-  display: grid;
-  justify-items: center;
-  gap: 1.25rem;
+  padding: 0 0.75rem 1.5rem;
+  /* Não pode ser grid: a carta só ficaria presa dentro da própria linha. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   outline: none;
+}
+
+/* A largura também respeita a altura da tela, para o nome aparecer sob a carta. */
+.stage {
+  --card-width: min(76vw, 18rem, max(7rem, (100svh - var(--nav-height) - 8rem) * 0.58));
+  --card-height: calc(var(--card-width) * 1655 / 960);
+  padding: 1.5rem 0 0.75rem;
+}
+
+.stage .card {
+  width: var(--card-width);
+}
+
+.caption {
+  display: none;
 }
 
 /* Cartas de cada pessoa, abaixo da carta do relacionamento. */
@@ -255,10 +271,16 @@
   border: 3px solid var(--ink);
 }
 
+.plate h1,
 .numeral,
 .plate h2,
 .keywords {
   text-align: center;
+}
+
+.plate h1 {
+  margin-bottom: 0.9rem;
+  font: 400 1.1rem/1.2 var(--display);
 }
 
 .numeral {
@@ -330,7 +352,7 @@
   cursor: pointer;
 }
 
-button.action {
+.primary {
   background: var(--sun);
 }
 
@@ -355,6 +377,7 @@ button.action {
   .spread {
     min-height: calc(100vh - var(--nav-height));
     padding: 2.5rem 2rem;
+    display: grid;
     grid-template-columns: auto minmax(0, 32rem);
     justify-content: center;
     align-content: center;
@@ -362,7 +385,14 @@ button.action {
     gap: 1.5rem clamp(2rem, 4vw, 4rem);
   }
 
-  .spread > .card {
+  .stage {
+    position: sticky;
+    top: calc(var(--nav-height) + 2.5rem);
+    align-self: start;
+    padding: 0;
+  }
+
+  .stage .card {
     width: min(24rem, 34vw, calc((100vh - var(--nav-height) - 5rem) * 0.58));
   }
 
@@ -391,7 +421,7 @@ button.action {
     gap: clamp(1.5rem, 2.5vw, 2.5rem);
   }
 
-  .spread:has(.pair) > .card {
+  .spread:has(.pair) .stage .card {
     width: min(22rem, 27vw, calc((100vh - var(--nav-height) - 5rem) * 0.58));
   }
 
@@ -402,6 +432,94 @@ button.action {
 
   .person .card {
     width: min(100%, 8.5rem, calc((100vh - var(--nav-height) - 18.5rem) * 0.29));
+  }
+}
+
+/*
+ * No celular a área da carta prende no topo já quase toda fora da tela, e a
+ * carta encolhe ancorada na base para sempre caber na parte visível. Só há
+ * transform: a altura da página não muda enquanto a pessoa rola.
+ */
+@media (max-width: 959.98px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    /* Garante rolagem suficiente para a carta terminar de encolher em telas altas. */
+    .spread {
+      min-height: calc(100lvh - var(--nav-height) + 27rem);
+    }
+
+    .stage {
+      --small: 0.17;
+      --strip: calc(var(--card-height) * var(--small) + 1rem);
+      --travel: calc(var(--card-height) * (1 - var(--small)) + 1rem);
+      --column: min(100cqw - 1.5rem, 32rem);
+      container-type: inline-size;
+      position: sticky;
+      z-index: 1;
+      top: calc(var(--nav-height) - var(--travel));
+      flex: none;
+      align-self: stretch;
+      height: calc(var(--card-height) + 2rem);
+      padding-bottom: 0.5rem;
+      margin: 0 -0.75rem;
+    }
+
+    /* Faixa que esconde o texto quando ele passa por trás da carta pequena. */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: var(--strip);
+      background: var(--paper);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .stage .card {
+      margin: 0 auto;
+      transform-origin: 50% 100%;
+    }
+
+    .caption {
+      position: absolute;
+      bottom: 0;
+      left: calc(50% - var(--column) / 2 + var(--card-width) * var(--small) + 1rem);
+      right: calc(50% - var(--column) / 2);
+      height: var(--strip);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+      font: 1.35rem/1.1 var(--display);
+    }
+
+    .caption span {
+      font-size: 1rem;
+    }
+
+    .stage::before,
+    .caption,
+    .stage .card {
+      animation: strip-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--travel) * 0.8) var(--travel);
+    }
+
+    .stage .card {
+      animation-name: shrink;
+      animation-range: 0px var(--travel);
+    }
+  }
+}
+
+@keyframes strip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shrink {
+  to {
+    transform: translateX(calc((var(--card-width) * var(--small) - var(--column)) / 2))
+      scale(var(--small));
   }
 }
 

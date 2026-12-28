@@ -22,7 +22,12 @@ export function ShareButton({ kind, arcanum }: { kind: ShareKind; arcanum: numbe
 
   return (
     <>
-      <button type="button" className={styles.action} disabled={state === "busy"} onClick={share}>
+      <button
+        type="button"
+        className={`${styles.action} ${styles.primary}`}
+        disabled={state === "busy"}
+        onClick={share}
+      >
         Compartilhar
       </button>
       <p className={styles.status} role="status">
