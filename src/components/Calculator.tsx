@@ -80,7 +80,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
 function Reading({ kind, result: { reduction, cycle } }: { kind: Kind; result: Result }) {
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
-    <Plate arcanum={reduction.arcanum}>
+    <Plate kind={kind} arcanum={reduction.arcanum}>
       {cycle && (
         <div className={styles.period}>
           <p>

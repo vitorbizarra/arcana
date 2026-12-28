@@ -12,7 +12,9 @@ import {
 import { ARCANA, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
 import { reducedMotion } from "@/lib/motion";
+import type { ShareKind } from "@/lib/share";
 import { CardBack } from "./CardBack";
+import { ShareButton } from "./ShareButton";
 import styles from "./Calculator.module.css";
 
 /** Área do resultado. Recebe o foco e entra na tela assim que aparece. */
@@ -94,7 +96,15 @@ export function Card({ arcanum, shuffle }: { arcanum: number; shuffle?: boolean 
   );
 }
 
-export function Plate({ arcanum, children }: { arcanum: number; children: ReactNode }) {
+export function Plate({
+  kind,
+  arcanum,
+  children,
+}: {
+  kind: ShareKind;
+  arcanum: number;
+  children: ReactNode;
+}) {
   const card = ARCANA[arcanum];
   return (
     <article className={styles.plate}>
@@ -102,9 +112,12 @@ export function Plate({ arcanum, children }: { arcanum: number; children: ReactN
       <h2>{card.name}.</h2>
       <p className={styles.keywords}>{card.keywords}</p>
       {children}
-      <a className={styles.again} href="#calcular">
-        Calcular outra data
-      </a>
+      <div className={styles.actions}>
+        <ShareButton kind={kind} arcanum={arcanum} />
+        <a className={styles.action} href="#calcular">
+          Calcular outra data
+        </a>
+      </div>
     </article>
   );
 }

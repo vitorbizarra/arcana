@@ -53,7 +53,7 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
       {result && (
         <Spread key={result.id} label="Arcano do relacionamento">
           <Card arcanum={result.arcanum} shuffle />
-          <Plate arcanum={result.arcanum}>
+          <Plate kind="relationship" arcanum={result.arcanum}>
             <p className={styles.text}>{ARCANA[result.arcanum].relationship}</p>
             <Sum reduction={result} />
           </Plate>

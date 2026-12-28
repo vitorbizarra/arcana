@@ -310,19 +310,42 @@
   font-family: var(--display);
 }
 
-.again {
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.action {
   display: grid;
   place-items: center;
   height: 3rem;
-  margin-top: 1.25rem;
   font: 1.15rem var(--display);
   color: inherit;
   text-decoration: none;
+  background: none;
   border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button.action {
+  background: var(--sun);
+}
+
+.status {
+  grid-column: 1 / -1;
+  order: 1;
+  text-align: center;
+}
+
+.status:empty {
+  display: none;
 }
 
 @media (hover: hover) {
-  .again:hover {
+  .action:hover {
     background: var(--sky);
   }
 }
