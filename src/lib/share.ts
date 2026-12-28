@@ -7,9 +7,24 @@ import { SITE_URL } from "./site";
 export type ShareKind = "personal" | "annual" | "relationship";
 
 const KINDS = {
-  personal: { label: "Meu arcano pessoal", scene: garden },
-  annual: { label: "Meu arcano anual", scene: wheel },
-  relationship: { label: "Nosso arcano", scene: union },
+  personal: {
+    label: "Meu arcano pessoal",
+    scene: garden,
+    invite: "Descubra o seu",
+    path: "/arcano-pessoal",
+  },
+  annual: {
+    label: "Meu arcano anual",
+    scene: wheel,
+    invite: "Descubra o seu",
+    path: "/arcano-anual",
+  },
+  relationship: {
+    label: "Nosso arcano",
+    scene: union,
+    invite: "Descubra o de vocês",
+    path: "/arcano-do-relacionamento",
+  },
 };
 
 const W = 1080;
@@ -89,15 +104,27 @@ export async function drawStory(kind: ShareKind, arcanum: number): Promise<File>
   return new File([blob], "meu-arcano.jpg", { type: "image/jpeg" });
 }
 
+/** Legenda da imagem. O link vai no texto porque muitos aplicativos ignoram o campo url. */
+function caption(kind: ShareKind, arcanum: number) {
+  const { label, invite, path } = KINDS[kind];
+  const { name, numeral } = ARCANA[arcanum];
+  return `${label} é ${name} (${numeral}). ${invite}: ${SITE_URL}${path}`;
+}
+
 /**
  * Abre o compartilhamento do aparelho ou, sem ele, salva a imagem. Devolve "ready"
  * quando o toque já expirou e o navegador exige outro para abrir o compartilhamento.
  */
-export async function shareStory(file: File): Promise<"shared" | "saved" | "ready"> {
-  if (navigator.canShare?.({ files: [file] })) {
+export async function shareStory(
+  file: File,
+  kind: ShareKind,
+  arcanum: number,
+): Promise<"shared" | "saved" | "ready"> {
+  const data = { files: [file], text: caption(kind, arcanum) };
+  if (navigator.canShare?.(data)) {
     if (navigator.userActivation?.isActive === false) return "ready";
     try {
-      await navigator.share({ files: [file] });
+      await navigator.share(data);
       return "shared";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "shared";

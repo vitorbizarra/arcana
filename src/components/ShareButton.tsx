@@ -36,7 +36,7 @@ export function ShareButton({ kind, arcanum }: { kind: ShareKind; arcanum: numbe
     setState("busy");
     try {
       story.current ??= drawStory(kind, arcanum);
-      setState(await shareStory(await story.current));
+      setState(await shareStory(await story.current, kind, arcanum));
     } catch (error) {
       console.error(error);
       setReason(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
