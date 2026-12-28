@@ -71,7 +71,7 @@ Then open [localhost:3000](http://localhost:3000).
 | `npm test` | Tests the calculation and the reading dates |
 | `npm run lint` | Checks the code with ESLint |
 | `npm run build` | Builds the site for production |
-| `npm run scenes` | Redraws the background scenes (takes about a minute) |
+| `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one) |
 
 ## IV · What the deck holds
 
@@ -88,6 +88,10 @@ Then open [localhost:3000](http://localhost:3000).
 
 The backgrounds are original. A script draws them with wavering ink outlines, hatching, flat color
 and paper grain, borrowing the visual language of the deck without copying any card.
+
+The script also splits each scene into a still base and loose layers, so the sun turns, clouds drift,
+petals fall and the river runs, all at a few frames per second like hand-drawn animation. Everything
+stays still for visitors who ask their device for reduced motion.
 
 | <img src="src/scenes/road.jpg" alt="A road winding from a sun with a face toward a castle and mountains"> | <img src="src/scenes/garden.jpg" alt="A fruit tree between a dark and a light pillar joined by a rose garland"> |
 | :-: | :-: |
