@@ -20,8 +20,8 @@ export function Person({ label, reduction }: { label: string; reduction: Reducti
         <p>
           {name} ({numeral})
         </p>
-        <button type="button" aria-haspopup="dialog" aria-label={`Ver detalhes: ${label}`}>
-          Ver detalhes
+        <button type="button" aria-haspopup="dialog" aria-label={`Ler a carta: ${label}`}>
+          Ler a carta
         </button>
       </div>
 

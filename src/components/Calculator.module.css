@@ -131,7 +131,7 @@
   padding: 0 0.6rem;
   font: 1.05rem var(--display);
   color: inherit;
-  background: var(--sun);
+  background: none;
   border: 2px solid var(--ink);
   border-radius: 0;
   cursor: pointer;
