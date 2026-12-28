@@ -332,6 +332,31 @@
   font-family: var(--display);
 }
 
+.next {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.35;
+}
+
+.next img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.next h3 {
+  font: 400 1.1rem/1.3 var(--display);
+}
+
+.nextName {
+  margin: 0.1rem 0 0.3rem;
+  font: 1.45rem/1.2 var(--display);
+}
+
 .actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { ARCANA } from "@/lib/arcana";
+import { ARCANA, cardImage } from "@/lib/arcana";
 import {
   annualCycle,
   currentCycle,
@@ -97,10 +98,23 @@ function Reading({ kind, title, result: { reduction, cycle }, onReset }: Reading
       <p className={styles.text}>{ARCANA[reduction.arcanum][kind]}</p>
       <Sum reduction={reduction} />
       {cycle && next && (
-        <p className={styles.next}>
-          Em {formatDate(cycle.next.start)} começa o próximo ciclo, com {next.name} ({next.numeral}
-          ).
-        </p>
+        <section className={styles.next}>
+          <Image
+            src={cardImage(cycle.next.arcanum)}
+            alt=""
+            width={960}
+            height={1655}
+            sizes="6rem"
+          />
+          <div>
+            <h3>Próximo arcano</h3>
+            <p className={styles.nextName}>
+              {next.name} ({next.numeral})
+            </p>
+            <p>{next.keywords}</p>
+            <p>Começa em {formatDate(cycle.next.start)}.</p>
+          </div>
+        </section>
       )}
     </Plate>
   );
