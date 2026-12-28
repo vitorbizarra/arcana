@@ -19,7 +19,12 @@ export function Nav({ current }: { current: PageHref }) {
   const [open, setOpen] = useState(false);
 
   const links = PAGES.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={href === current ? "page" : undefined}>
+    <Link
+      key={href}
+      href={href}
+      transitionTypes={href === "/" ? ["home"] : undefined}
+      aria-current={href === current ? "page" : undefined}
+    >
       {label}
     </Link>
   ));
@@ -31,8 +36,8 @@ export function Nav({ current }: { current: PageHref }) {
   }
 
   return (
-    <header className={styles.bar}>
-      <Link href="/" className={styles.brand}>
+    <header className={styles.bar} style={{ viewTransitionName: "site-header" }}>
+      <Link href="/" transitionTypes={["home"]} className={styles.brand}>
         Arcana
       </Link>
       <button

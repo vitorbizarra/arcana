@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Hero } from "@/components/Hero";
+import { sceneSources } from "@/components/Scene";
 import { Shell } from "@/components/Shell";
+import { WarmScenes } from "@/components/WarmScenes";
 import { pageMetadata } from "@/lib/site";
 import garden from "@/scenes/garden.jpg";
-import road from "@/scenes/road.jpg";
 import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
 import styles from "./home.module.css";
@@ -25,29 +27,34 @@ export const metadata = {
 const DOORS = [
   {
     href: "/arcano-pessoal",
+    name: "garden",
     scene: garden,
     title: "Arcano pessoal",
     text: "A carta que acompanha você por toda a vida.",
   },
   {
     href: "/arcano-anual",
+    name: "wheel",
     scene: wheel,
     title: "Arcano anual",
     text: "A carta do seu ano e o dia em que a leitura começa.",
   },
   {
     href: "/arcano-do-relacionamento",
+    name: "union",
     scene: union,
     title: "Arcano do relacionamento",
     text: "A carta que nasce do encontro de duas pessoas.",
   },
 ] as const;
 
+const NEXT_SCENES = DOORS.flatMap(({ name }) => sceneSources(name));
+
 export default function Home() {
   return (
     <Shell
       current="/"
-      scene={road}
+      scene="road"
       method={
         <>
           <p>
@@ -67,12 +74,20 @@ export default function Home() {
         title="Arcana"
         lede="Descubra as cartas da sua vida, do seu ano e dos seus encontros."
       >
+        <WarmScenes sources={NEXT_SCENES} />
         <div className={styles.doors}>
-          {DOORS.map(({ href, scene, title, text }) => (
+          {DOORS.map(({ href, name, scene, title, text }) => (
             <Link key={href} href={href} className={styles.door}>
-              <span className={styles.card}>
-                <Image src={scene} alt="" fill sizes="(min-width: 960px) 30rem, 10rem" />
-              </span>
+              {/* A arte da carta cresce até virar o cenário da página. */}
+              <ViewTransition
+                name={`scene-${name}`}
+                share={{ home: "morph-back", default: "morph" }}
+                default="none"
+              >
+                <span className={styles.card}>
+                  <Image src={scene} alt="" fill sizes="(min-width: 960px) 30rem, 10rem" />
+                </span>
+              </ViewTransition>
               <div>
                 <h2>{title}</h2>
                 <p>{text}</p>

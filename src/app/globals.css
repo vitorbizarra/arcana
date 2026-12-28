@@ -31,7 +31,10 @@ body {
   min-height: 100vh;
   color: var(--ink);
   background: var(--sky);
-  font: 1.125rem/1.5 var(--font-body), Georgia, serif;
+  font:
+    1.125rem/1.5 var(--font-body),
+    Georgia,
+    serif;
 }
 
 :focus-visible {
@@ -42,6 +45,79 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Troca de página: a arte escolhida cresce e o conteúdo novo entra por cima. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 2;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-group(.scene) {
+  z-index: -1;
+}
+
+::view-transition-group(.morph),
+::view-transition-group(.morph-back) {
+  overflow: clip;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1);
+}
+
+::view-transition-group(.morph-back) {
+  z-index: 1;
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph),
+::view-transition-old(.morph-back),
+::view-transition-new(.morph-back) {
+  height: 100%;
+  object-fit: cover;
+  object-position: 29% 0;
+}
+
+/* A troca de nitidez é rápida; o crescimento segue até o fim. */
+::view-transition-old(.morph),
+::view-transition-new(.morph),
+::view-transition-old(.morph-back),
+::view-transition-new(.morph-back) {
+  animation-duration: 0.2s;
+}
+
+/* O cenário antigo fica atrás até o novo cobrir a tela. */
+::view-transition-old(.scene) {
+  animation: none;
+}
+
+::view-transition-old(.content) {
+  animation-duration: 0.2s;
+}
+
+::view-transition-new(.content) {
+  animation-duration: 0.3s;
+  animation-delay: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 

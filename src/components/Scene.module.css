@@ -1,0 +1,131 @@
+.scene {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--sky);
+  container-type: size;
+}
+
+/* Cobre a tela mantendo a proporção da arte, para as camadas caírem no lugar. */
+.stage {
+  --width: max(100cqw, 150cqh);
+  position: absolute;
+  top: 0;
+  /* Mantém o motivo principal, a 35% da largura da arte, no centro da tela. */
+  left: calc((100cqw - var(--width)) * 0.29);
+  width: var(--width);
+  aspect-ratio: 3 / 2;
+}
+
+.layer {
+  position: absolute;
+  height: auto;
+}
+
+/* steps() dá o ritmo de poucos quadros por segundo da animação manual. */
+.layer[data-motion="spin"] {
+  animation: spin 160s steps(960) infinite;
+}
+
+.layer[data-motion="spin-back"] {
+  animation: spin 90s steps(540) infinite reverse;
+}
+
+.layer[data-motion="wheel"] {
+  animation: spin 200s steps(1200) infinite;
+}
+
+.layer[data-motion="drift"] {
+  animation: drift 36s steps(180) infinite alternate;
+}
+
+.layer[data-motion="twinkle"] {
+  animation: twinkle 2.6s var(--delay) steps(4) infinite alternate;
+}
+
+.river {
+  position: absolute;
+  overflow: hidden;
+  mask-size: 100% 100%;
+}
+
+.water {
+  position: absolute;
+  inset: 0;
+  background: url("/scenes/water.webp");
+  animation: flow 9s steps(72) infinite;
+}
+
+/* O trilho tem a altura da queda; a pétala fica no topo dele. */
+.petal {
+  position: absolute;
+  top: 12%;
+  width: 1.1%;
+  height: 72%;
+  animation: fall var(--duration) var(--delay) steps(90) infinite;
+}
+
+.petal svg {
+  display: block;
+  animation: sway 2.4s var(--delay) steps(14) infinite alternate;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+
+@keyframes twinkle {
+  to {
+    transform: scale(0.6) rotate(12deg);
+  }
+}
+
+@keyframes flow {
+  to {
+    transform: translateY(var(--flow));
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-120%) rotate(-40deg);
+  }
+  to {
+    transform: translateX(120%) rotate(70deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer[data-motion],
+  .water {
+    animation: none;
+  }
+
+  .petal {
+    display: none;
+  }
+}

@@ -1,7 +1,6 @@
 import { Calculator } from "@/components/Calculator";
 import { Shell } from "@/components/Shell";
 import { pageMetadata } from "@/lib/site";
-import wheel from "@/scenes/wheel.jpg";
 
 export const metadata = pageMetadata({
   title: "Arcano anual: calcule o seu e veja quando começa",
@@ -14,7 +13,7 @@ export default function AnnualPage() {
   return (
     <Shell
       current="/arcano-anual"
-      scene={wheel}
+      scene="wheel"
       method={
         <>
           <p>

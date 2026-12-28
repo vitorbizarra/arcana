@@ -1,7 +1,6 @@
 import { Calculator } from "@/components/Calculator";
 import { Shell } from "@/components/Shell";
 import { pageMetadata } from "@/lib/site";
-import garden from "@/scenes/garden.jpg";
 
 export const metadata = pageMetadata({
   title: "Arcano pessoal: calcule pela data de nascimento",
@@ -14,7 +13,7 @@ export default function PersonalPage() {
   return (
     <Shell
       current="/arcano-pessoal"
-      scene={garden}
+      scene="garden"
       method={
         <p>
           Somamos todos os algarismos da data de nascimento e, se o total passar de 22, somamos de

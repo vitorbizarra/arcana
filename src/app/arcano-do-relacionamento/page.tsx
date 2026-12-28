@@ -1,7 +1,6 @@
 import { RelationshipCalculator } from "@/components/RelationshipCalculator";
 import { Shell } from "@/components/Shell";
 import { pageMetadata } from "@/lib/site";
-import union from "@/scenes/union.jpg";
 
 export const metadata = pageMetadata({
   title: "Arcano do relacionamento: calcule o de vocês",
@@ -14,7 +13,7 @@ export default function RelationshipPage() {
   return (
     <Shell
       current="/arcano-do-relacionamento"
-      scene={union}
+      scene="union"
       method={
         <>
           <p>
