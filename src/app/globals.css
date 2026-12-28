@@ -57,3 +57,37 @@ body {
     font-size: 125%;
   }
 }
+
+/* Barra de rolagem com traço de nanquim. No toque, fica a nativa do aparelho. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 18px;
+    height: 18px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    background: var(--red);
+    border: 3px solid var(--ink);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--sun);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--red-deep);
+  }
+
+  /* Só o Firefox: no Chrome, scrollbar-color anularia o estilo acima. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--red-deep) var(--paper);
+    }
+  }
+}
