@@ -18,7 +18,6 @@ const PREPARE_DELAY = 2500;
 
 export function ShareButton({ kind, arcanum }: { kind: ShareKind; arcanum: number }) {
   const [state, setState] = useState<keyof typeof MESSAGES>("idle");
-  const [reason, setReason] = useState("");
   const story = useRef<Promise<File>>(undefined);
 
   // O navegador só abre o compartilhamento logo após o toque, então a imagem é feita antes.
@@ -39,7 +38,6 @@ export function ShareButton({ kind, arcanum }: { kind: ShareKind; arcanum: numbe
       setState(await shareStory(await story.current, kind, arcanum));
     } catch (error) {
       console.error(error);
-      setReason(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
       story.current = undefined;
       setState("failed");
     }
@@ -57,7 +55,6 @@ export function ShareButton({ kind, arcanum }: { kind: ShareKind; arcanum: numbe
       </button>
       <p className={styles.status} role="status">
         {MESSAGES[state]}
-        {state === "failed" && ` (${reason})`}
       </p>
     </>
   );
