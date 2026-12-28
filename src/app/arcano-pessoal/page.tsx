@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { Calculator } from "@/components/Calculator";
 import { Shell } from "@/components/Shell";
+import { pageMetadata } from "@/lib/site";
 import garden from "@/scenes/garden.jpg";
 
-export const metadata: Metadata = {
-  title: "Arcano pessoal",
+export const metadata = pageMetadata({
+  title: "Arcano pessoal: calcule pela data de nascimento",
   description:
-    "Calcule seu arcano pessoal pela data de nascimento, com as cartas do tarot Rider-Waite.",
-};
+    "Descubra seu arcano pessoal, a carta do tarot que acompanha você por toda a vida. Informe a data de nascimento e veja a carta, a conta e o significado.",
+  path: "/arcano-pessoal",
+});
 
 export default function PersonalPage() {
   return (

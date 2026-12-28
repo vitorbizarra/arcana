@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { Calculator } from "@/components/Calculator";
 import { Shell } from "@/components/Shell";
+import { pageMetadata } from "@/lib/site";
 import wheel from "@/scenes/wheel.jpg";
 
-export const metadata: Metadata = {
-  title: "Arcano anual",
+export const metadata = pageMetadata({
+  title: "Arcano anual: calcule o seu e veja quando começa",
   description:
-    "Calcule seu arcano anual no tarot Rider-Waite e saiba a partir de que dia a leitura começa.",
-};
+    "Calcule o arcano que rege o seu ano no tarot e saiba o dia exato em que a leitura começa, até quando ela vale e qual será a sua próxima carta.",
+  path: "/arcano-anual",
+});
 
 export default function AnnualPage() {
   return (

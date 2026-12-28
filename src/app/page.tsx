@@ -2,8 +2,22 @@ import Link from "next/link";
 import { CardBack } from "@/components/CardBack";
 import { Hero } from "@/components/Hero";
 import { Shell } from "@/components/Shell";
+import { pageMetadata } from "@/lib/site";
 import road from "@/scenes/road.jpg";
 import styles from "./home.module.css";
+
+const home = pageMetadata({
+  title: "Arcana: calcule seu arcano pessoal, anual e do relacionamento",
+  description:
+    "Calcule de graça seu arcano pessoal, o arcano do seu ano e o arcano do relacionamento pela data de nascimento, com as cartas do tarot Rider-Waite.",
+  path: "/",
+});
+
+// O título da página inicial já traz o nome do site.
+export const metadata = {
+  ...home,
+  title: { absolute: "Arcana: calcule seu arcano pessoal, anual e do relacionamento" },
+};
 
 const DOORS = [
   {
