@@ -1,9 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { ARCANA, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
+import { reducedMotion } from "@/lib/motion";
 import { CardBack } from "./CardBack";
 import styles from "./Calculator.module.css";
 
@@ -23,22 +31,64 @@ export function Spread({ label, children }: { label: string; children: ReactNode
   );
 }
 
-/** Carta que começa de costas e vira ao aparecer. */
-export function Card({ arcanum }: { arcanum: number }) {
+/** Quantas cartas se misturam à escolhida antes de ela virar. */
+const DECK = [0, 1, 2, 3];
+
+/** Inclina a carta na direção do ponteiro ou do dedo. */
+function tilt(event: PointerEvent<HTMLDivElement>) {
+  if (reducedMotion()) return;
+  const card = event.currentTarget;
+  const box = card.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+  const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+  card.style.setProperty("--turn-x", `${(0.5 - y) * 18}deg`);
+  card.style.setProperty("--turn-y", `${(x - 0.5) * 22}deg`);
+  card.style.setProperty("--light-x", `${x * 100}%`);
+  card.style.setProperty("--light-y", `${y * 100}%`);
+  card.style.setProperty("--light", "1");
+}
+
+function settle(event: PointerEvent<HTMLDivElement>) {
+  for (const name of ["--turn-x", "--turn-y", "--light"]) {
+    event.currentTarget.style.removeProperty(name);
+  }
+}
+
+/** Carta que começa de costas e vira ao aparecer. Com `shuffle`, sai de um maço embaralhado. */
+export function Card({ arcanum, shuffle }: { arcanum: number; shuffle?: boolean }) {
   const id = useId();
   return (
-    <div className={styles.card}>
-      <div className={styles.back}>
-        <CardBack id={id} />
-      </div>
-      <div className={styles.face}>
-        <Image
-          src={cardImage(arcanum)}
-          alt={`Carta ${ARCANA[arcanum].name} do tarot Rider-Waite-Smith`}
-          fill
-          loading="eager"
-          sizes="300px"
-        />
+    <div
+      className={styles.card}
+      onPointerDown={tilt}
+      onPointerMove={tilt}
+      onPointerLeave={settle}
+      onPointerCancel={settle}
+    >
+      {shuffle &&
+        DECK.map((i) => (
+          <div
+            key={i}
+            className={styles.deck}
+            style={{ "--side": i % 2 ? 1 : -1, "--i": i } as CSSProperties}
+          >
+            <CardBack id={`${id}-${i}`} />
+          </div>
+        ))}
+      <div className={styles.tilt}>
+        <div className={styles.back}>
+          <CardBack id={id} />
+        </div>
+        <div className={styles.face}>
+          <Image
+            src={cardImage(arcanum)}
+            alt={`Carta ${ARCANA[arcanum].name} do tarot Rider-Waite-Smith`}
+            fill
+            draggable={false}
+            loading="eager"
+            sizes="(min-width: 960px) 24rem, 76vw"
+          />
+        </div>
       </div>
     </div>
   );

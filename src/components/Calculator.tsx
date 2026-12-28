@@ -11,6 +11,7 @@ import {
   type CivilDate,
   type Reduction,
 } from "@/lib/calc";
+import { spinWheel } from "@/lib/motion";
 import { BirthDateFields, EMPTY_DATE, readBirthDate, today } from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Card, Sum, Plate, Spread } from "./Reading";
@@ -42,6 +43,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
       setResult({ id, birth, reduction: personalArcanum(birth) });
       return;
     }
+    spinWheel();
     const current = currentCycle(birth, today());
     const next = annualCycle(birth, current.start.year + 1);
     setResult({ id, birth, reduction: current, cycle: { current, next } });
@@ -67,7 +69,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
 
       {result && (
         <Spread key={result.id} label={`Arcano de quem nasceu em ${formatDate(result.birth)}`}>
-          <Card arcanum={result.reduction.arcanum} />
+          <Card arcanum={result.reduction.arcanum} shuffle />
           <Reading kind={kind} result={result} />
         </Spread>
       )}
