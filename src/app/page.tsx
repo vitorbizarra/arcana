@@ -1,9 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CardBack } from "@/components/CardBack";
 import { Hero } from "@/components/Hero";
 import { Shell } from "@/components/Shell";
 import { pageMetadata } from "@/lib/site";
+import garden from "@/scenes/garden.jpg";
 import road from "@/scenes/road.jpg";
+import union from "@/scenes/union.jpg";
+import wheel from "@/scenes/wheel.jpg";
 import styles from "./home.module.css";
 
 const home = pageMetadata({
@@ -22,13 +25,21 @@ export const metadata = {
 const DOORS = [
   {
     href: "/arcano-pessoal",
+    scene: garden,
     title: "Arcano pessoal",
     text: "A carta que acompanha você por toda a vida.",
   },
   {
     href: "/arcano-anual",
+    scene: wheel,
     title: "Arcano anual",
     text: "A carta do seu ano e o dia em que a leitura começa.",
+  },
+  {
+    href: "/arcano-do-relacionamento",
+    scene: union,
+    title: "Arcano do relacionamento",
+    text: "A carta que nasce do encontro de duas pessoas.",
   },
 ] as const;
 
@@ -40,9 +51,9 @@ export default function Home() {
       method={
         <>
           <p>
-            Os dois arcanos partem da sua data de nascimento. Somamos os algarismos e reduzimos até
+            Os três arcanos partem da data de nascimento. Somamos os algarismos e reduzimos até
             chegar a um dos 22 Arcanos Maiores. O pessoal nunca muda. O anual se renova a cada
-            aniversário.
+            aniversário. O do relacionamento une os arcanos pessoais de duas pessoas.
           </p>
           <p>
             Há escolas que calculam de outras formas. Aqui seguimos a numeração Rider-Waite-Smith,
@@ -52,14 +63,15 @@ export default function Home() {
       }
     >
       <Hero
+        wide
         title="Arcana"
-        lede="Descubra a carta que acompanha a sua vida e a carta que rege o seu ano."
+        lede="Descubra as cartas da sua vida, do seu ano e dos seus encontros."
       >
         <div className={styles.doors}>
-          {DOORS.map(({ href, title, text }) => (
+          {DOORS.map(({ href, scene, title, text }) => (
             <Link key={href} href={href} className={styles.door}>
               <span className={styles.card}>
-                <CardBack id={`roses${href.replace("/", "-")}`} />
+                <Image src={scene} alt="" fill sizes="(min-width: 960px) 30rem, 10rem" />
               </span>
               <div>
                 <h2>{title}</h2>

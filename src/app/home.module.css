@@ -17,17 +17,17 @@
 }
 
 .card {
+  position: relative;
   flex: none;
-  width: 2.75rem;
+  width: 3rem;
+  aspect-ratio: 3 / 4.6;
   overflow: hidden;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
-  transition: transform 0.2s ease-out;
+  border: 2px solid var(--ink);
 }
 
-.card svg {
-  display: block;
-  width: 100%;
+.card img {
+  object-fit: cover;
+  object-position: 27% 0;
 }
 
 .door h2 {
@@ -43,34 +43,50 @@
   .door:hover {
     background: var(--sky);
   }
-
-  .door:hover .card {
-    transform: rotate(-6deg);
-  }
 }
 
+/* No desktop cada opção é uma carta: arte em cima, título embaixo. */
 @media (min-width: 960px) {
   .doors {
     margin-top: 1.75rem;
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
   }
 
   .door {
-    gap: 1.25rem;
-    padding: 0.9rem 1.1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.6rem 0.6rem 1rem;
+    text-align: center;
+    background: #fffdf8;
+    border-radius: 12px;
+    transition: transform 0.2s ease-out;
+  }
+
+  .door:hover {
+    background: var(--sun);
+    transform: translateY(-0.5rem);
   }
 
   .card {
-    width: 4rem;
+    width: 100%;
+    aspect-ratio: 3 / 4;
   }
 
   .door h2 {
-    font-size: 1.7rem;
+    font-size: clamp(1.05rem, 1.55vw, 1.35rem);
+    text-wrap: balance;
+  }
+
+  .door p {
+    margin-top: 0.35rem;
+    text-wrap: balance;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .door {
     transition: none;
   }
 }

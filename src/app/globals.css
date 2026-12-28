@@ -44,3 +44,16 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Telas grandes: tudo é medido em rem, então basta aumentar a base. */
+@media (min-width: 1600px) and (min-height: 850px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 1900px) and (min-height: 950px) {
+  html {
+    font-size: 125%;
+  }
+}
