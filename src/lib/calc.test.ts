@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ANNUAL } from "./readings/annual.ts";
+import { PERSONAL } from "./readings/personal.ts";
+import { RELATIONSHIP } from "./readings/relationship.ts";
+import { ARCANA } from "./arcana.ts";
 import { annualCycle, currentCycle, formatDate, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
 
 const d = (day: number, month: number, year: number) => ({ day, month, year });
@@ -56,6 +60,13 @@ test("rejeita datas inexistentes", () => {
   assert.ok(!isValidDate(d(1, 13, 2000)));
   assert.ok(!isValidDate(d(NaN, 1, 2000)));
   assert.ok(isValidDate(d(29, 2, 2000)));
+});
+
+test("todo arcano tem leitura completa", () => {
+  for (const readings of [PERSONAL, ANNUAL, RELATIONSHIP]) {
+    assert.equal(readings.length, ARCANA.length);
+    for (const reading of readings) assert.ok(Object.values(reading).every(Boolean));
+  }
 });
 
 test("qualquer data gera um arcano entre 0 e 21", () => {

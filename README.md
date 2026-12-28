@@ -79,7 +79,8 @@ Then open [localhost:3000](http://localhost:3000).
 | :-- | :-- |
 | [`src/app`](src/app) | The four pages |
 | [`src/lib/calc.ts`](src/lib/calc.ts) | Digit sums and birthday-to-birthday cycles |
-| [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names and readings for the 22 arcana |
+| [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names, keywords and opening texts for the 22 arcana |
+| [`src/lib/readings`](src/lib/readings) | Longer readings: love, work, money, well-being and a suggestion |
 | [`scripts/scenes.mjs`](scripts/scenes.mjs) | The program that draws the backgrounds |
 | [`src/scenes`](src/scenes) | The drawn scenes |
 | [`public/cards`](public/cards) | The card illustrations |
