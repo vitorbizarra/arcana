@@ -1,8 +1,11 @@
 /**
  * Desenha os cenários originais de src/scenes no estilo do deck:
  * contorno de nanquim, hachura, cor chapada e grão de impressão.
- * Uso: npm run scenes
+ * Cada cenário vira uma imagem completa e também uma base com camadas soltas
+ * (raios, nuvens, estrelas, roda, água), que o site anima.
+ * Uso: npm run scenes [-- cenário] [--layers]
  */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
 const W = 2400;
@@ -57,6 +60,28 @@ function hatch(clip, [x0, y0, x1, y1], { gap = 11, angle = 55, sw = 2.4, color =
     }
   }
   return `<clipPath id="${id}"><path d="${clip}"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${angle} ${n(cx)} ${n(cy)})">${line(d, sw, color)}</g></g>`;
+}
+
+const square = (cx, cy, r) => [cx - r, cy - r, r * 2, r * 2].map(Math.round);
+
+/** Elemento que o site anima: fica fora da base e vira uma imagem própria. */
+const moving = (name, motion, box, svg) => ({ full: svg, layers: [{ name, motion, box: box.map(Math.round), svg }] });
+
+const movingCloud = (name, cx, cy, w, h, ...colors) =>
+  moving(name, "drift", [cx - w * 0.62, cy - h * 1.05, w * 1.24, h * 1.9], cloud(cx, cy, w, h, ...colors));
+
+const movingStar = (name, x, y, r, ...rest) => moving(name, "twinkle", square(x, y, r + 14), star(x, y, r, ...rest));
+
+function movingSun(cx, cy, r, reach, options) {
+  const part = (name) => sun(cx, cy, r, reach, { ...options, part: name });
+  const box = square(cx, cy, reach + 14);
+  return {
+    full: part("all"),
+    layers: [
+      { name: "rays", motion: "spin", box, svg: part("rays") },
+      { name: "face", motion: "still", box: square(cx, cy, r + 16), svg: part("face") },
+    ],
+  };
 }
 
 const sky = (color, tint) => {
@@ -228,23 +253,26 @@ function star(x, y, r, points = 8, fill = C.yellow) {
   return shape(poly(p), fill, 4.5) + line(d, 2);
 }
 
-function sun(cx, cy, r, reach, { fill = C.yellow, rays = 28, face = true, wavy = true } = {}) {
+function sun(cx, cy, r, reach, { fill = C.yellow, rays = 28, face = true, wavy = true, part = "all" } = {}) {
   let out = "";
-  for (let i = 0; i < rays; i++) {
+  // Raios soltos entram mais fundo no disco para não abrir fresta ao girar.
+  const root = part === "rays" ? r * 0.86 : r * 0.96;
+  for (let i = 0; i < (part === "face" ? 0 : rays); i++) {
     const a = (i / rays) * TAU - Math.PI / 2, L = [], R = [];
     if (!wavy || i % 2 === 0) {
       const tip = polar(cx, cy, reach, a), b = wavy ? 0.085 : 0.16;
-      out += shape(poly([polar(cx, cy, r * 0.96, a - b), tip, polar(cx, cy, r * 0.96, a + b)]), fill, 5);
+      out += shape(poly([polar(cx, cy, root, a - b), tip, polar(cx, cy, root, a + b)]), fill, 5);
       out += line(`M${pt(...polar(cx, cy, r, a + 0.02))}L${pt(...polar(cx, cy, reach * 0.93, a))}`, 2.2);
     } else {
       for (let s = 0; s <= 24; s++) {
-        const t = s / 24, rr = r * 0.96 + t * (reach * 0.9 - r), side = Math.sin(t * Math.PI * 3.2) * 13, half = 15 * (1 - t);
+        const t = s / 24, rr = root + t * (reach * 0.9 - r * 1.04 + (r * 0.96 - root) + r * 0.04), side = Math.sin(t * Math.PI * 3.2) * 13, half = 15 * (1 - t);
         const at = (o) => [cx + Math.cos(a) * rr - Math.sin(a) * o, cy + Math.sin(a) * rr + Math.cos(a) * o];
         L.push(at(side - half)); R.unshift(at(side + half));
       }
       out += shape(poly([...L, ...R]), C.gold, 4.5);
     }
   }
+  if (part === "rays") return out;
   const disc = `M${pt(cx - r, cy)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   out += shape(disc, fill, 7);
   // Sombra em crescente, riscada na borda direita do disco.
@@ -354,9 +382,12 @@ function confluence(y0, y1, spread) {
   const parts = [branch(-1), branch(1), band([[CX, mid], [CX - 40, mid + 130], [CX + 50, mid + 290], [CX - 30, y1]], 84, 260)];
   let out = parts.map((d) => `<path d="${d}" fill="${C.ink}" stroke="${C.ink}" stroke-width="12"/>`).join("");
   out += parts.map((d) => `<path d="${d}" fill="${C.sky}"/>`).join("");
+  const still = out;
   const box = [CX - spread - 60, y0, CX + spread + 60, y1];
   for (const d of parts) out += hatch(d, box, { gap: 34, angle: 3, sw: 7, color: C.deep, broken: 0.6 }) + hatch(d, box, { gap: 46, angle: -3, sw: 6, color: C.white, broken: 0.72 }) + hatch(d, box, { gap: 24, angle: 1, sw: 3, broken: 0.6 });
-  return out;
+  // No site, os traços da água correm por dentro desta máscara.
+  const mask = parts.map((d) => `<path d="${d}" fill="#fff"/>`).join("");
+  return { full: out, base: still, layers: [{ name: "river", motion: "river", mask: true, box: [CX - spread - 70, y0 - 10, spread * 2 + 140, H - y0 + 10], svg: mask }] };
 }
 
 function crescent(cx, cy, r) {
@@ -372,6 +403,7 @@ function crescent(cx, cy, r) {
 
 /** Roda de doze casas com as fases da lua. */
 function moonWheel(cx, cy, R) {
+  const center = (part) => sun(cx, cy, Math.round(R * 0.2), R * 0.365, { rays: 16, wavy: false, part });
   const ring = (r, fill, sw = 6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}"/>`;
   let out = ring(R, C.orange, 8) + ring(R * 0.93, C.orange, 3.5);
   let grain = "";
@@ -394,7 +426,15 @@ function moonWheel(cx, cy, R) {
     }
   }
   out += ring(R * 0.42, C.sky, 6) + ring(R * 0.385, C.sky, 3);
-  return out + sun(cx, cy, Math.round(R * 0.2), R * 0.365, { rays: 16, wavy: false });
+  const box = square(cx, cy, R + 14), inner = square(cx, cy, R * 0.365 + 14);
+  return {
+    full: out + center("all"),
+    layers: [
+      { name: "wheel", motion: "wheel", box, svg: out },
+      { name: "rays", motion: "spin-back", box: inner, svg: center("rays") },
+      { name: "face", motion: "still", box: inner, svg: center("face") },
+    ],
+  };
 }
 
 const scenes = {
@@ -402,8 +442,8 @@ const scenes = {
     seed = 11;
     return [
       sky(C.sky, "#a6d5df"),
-      cloud(230, 250, 520, 170), cloud(1640, 210, 560, 180), cloud(2230, 430, 480, 170), cloud(330, 620, 420, 120),
-      sun(CX, 390, 158, 330),
+      movingCloud("cloud-1", 230, 250, 520, 170), movingCloud("cloud-2", 1640, 210, 560, 180), movingCloud("cloud-3", 2230, 430, 480, 170), movingCloud("cloud-4", 330, 620, 420, 120),
+      movingSun(CX, 390, 158, 330),
       birds([[1330, 420, 1], [1420, 370, 0.8], [1395, 480, 0.6]]),
       mountains(1010, [[250, 700, 330], [2080, 640, 380], [1500, 690, 330], [620, 770, 270], [1160, 740, 290], [1800, 800, 240], [880, 850, 200]], C.sky, C.deep),
       hill([[-40, 930], [300, 890], [700, 950], [1100, 900], [1600, 945], [2100, 880], [2440, 930]], C.green, "#a9b65c", { ticks: 210, depth: 190 }),
@@ -418,9 +458,9 @@ const scenes = {
     seed = 23;
     return [
       sky(C.yellow, "#f5e27c"),
-      sun(2130, 190, 120, 300, { fill: C.white, face: false }),
-      cloud(1650, 420, 440, 120, C.white), cloud(150, 330, 460, 140, C.white),
-      star(CX, 285, 78), star(CX - 165, 320, 32, 8, C.white), star(CX + 165, 320, 32, 8, C.white),
+      movingSun(2130, 190, 120, 300, { fill: C.white, face: false }),
+      movingCloud("cloud-1", 1650, 420, 440, 120, C.white), cloud(150, 330, 460, 140, C.white),
+      movingStar("star-1", CX, 285, 78), movingStar("star-2", CX - 165, 320, 32, 8, C.white), movingStar("star-3", CX + 165, 320, 32, 8, C.white),
       mountains(1020, [[120, 720, 330], [1720, 660, 380], [2230, 720, 330], [1400, 790, 260], [520, 820, 240]], C.sky, C.deep),
       hill([[-40, 960], [350, 990], [CX, 850], [1350, 985], [1900, 930], [2440, 980]], C.green, "#a9b65c", { ticks: 280, depth: 230 }),
       tree(CX, 868, 0.92),
@@ -437,9 +477,9 @@ const scenes = {
     seed = 53;
     return [
       sky("#e9a56f", "#f2c08f"),
-      cloud(170, 300, 460, 150), cloud(1530, 250, 500, 160), cloud(2180, 400, 520, 170),
-      sun(CX - 165, 320, 92, 190, { rays: 24 }), crescent(CX + 190, 320, 118),
-      star(CX + 20, 180, 30, 8, C.white), star(CX + 345, 225, 28, 8, C.white), star(CX + 340, 440, 24, 8, C.white),
+      movingCloud("cloud-1", 170, 300, 460, 150), movingCloud("cloud-2", 1530, 250, 500, 160), movingCloud("cloud-3", 2180, 400, 520, 170),
+      movingSun(CX - 165, 320, 92, 190, { rays: 24 }), crescent(CX + 190, 320, 118),
+      movingStar("star-1", CX + 20, 180, 30, 8, C.white), movingStar("star-2", CX + 345, 225, 28, 8, C.white), movingStar("star-3", CX + 340, 440, 24, 8, C.white),
       birds([[1330, 520, 0.9], [1410, 480, 0.9]]),
       mountains(1010, [[90, 740, 300], [2230, 680, 360], [1760, 730, 330], [1420, 800, 250], [420, 830, 220], [CX, 800, 240]], C.sky, C.deep),
       hill([[-40, 930], [420, 880], [CX, 925], [1300, 880], [1900, 930], [2440, 890]], C.green, "#a9b65c", { ticks: 260, depth: 210 }),
@@ -457,27 +497,80 @@ const scenes = {
     return [
       sky("#5f9fb6", "#7fb8ca"),
       ...stars.map(([x, y, r]) => star(x, y, r, 8, C.white)),
-      cloud(300, 330, 480, 190), cloud(1400, 390, 500, 190), cloud(2150, 430, 560, 180), cloud(1800, 660, 420, 130),
+      movingCloud("cloud-1", 300, 330, 480, 190), movingCloud("cloud-2", 1400, 390, 500, 190), movingCloud("cloud-3", 2150, 430, 560, 180), movingCloud("cloud-4", 1800, 660, 420, 130),
       mountains(1080, [[180, 830, 300], [2200, 770, 340], [1800, 850, 280], [1430, 880, 230]], C.grey, "#8d8480"),
       water(1060, 1660),
       moonWheel(CX, 470, 330),
-      cloud(CX - 330, 800, 520, 200), cloud(CX + 340, 815, 540, 210), cloud(CX, 880, 520, 180),
+      movingCloud("cloud-5", CX - 330, 800, 520, 200), movingCloud("cloud-6", CX + 340, 815, 540, 210), movingCloud("cloud-7", CX, 880, 520, 180),
       hill([[-40, 1420], [350, 1380], [700, 1490], [1100, 1560], [1600, 1500], [2050, 1390], [2440, 1420]], C.dark, C.green, { ticks: 190, depth: 220, flowers: 12 }),
     ];
   },
 };
 
-const wobble = `<filter id="hand" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${W + 40}" height="${H + 40}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="13" xChannelSelector="R" yChannelSelector="G" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="c"/><feDisplacementMap in="b" in2="c" scale="5" xChannelSelector="G" yChannelSelector="R"/></filter>`;
+const wobble = ([x, y, w, h]) => `<filter id="hand" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="13" xChannelSelector="R" yChannelSelector="G" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="c"/><feDisplacementMap in="b" in2="c" scale="5" xChannelSelector="G" yChannelSelector="R"/></filter>`;
 // Grão do papel e falhas de tinta por cima de tudo.
 const paperSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 0.98 0 0 0 0 0.93 0 0 0 0 0.84 1.5 0 0 0 -0.68"/></filter><rect width="${W}" height="${H}" filter="url(#g)"/></svg>`;
 
 const paper = await sharp(Buffer.from(paperSvg)).png().toBuffer();
 
-const only = process.argv[2];
+/** Desenha um trecho da cena. A margem evita que o filtro puxe transparência da borda. */
+function render(svg, [x, y, w, h]) {
+  const m = 20, area = [x - m, y - m, w + 2 * m, h + 2 * m];
+  const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${area[2]}" height="${area[3]}" viewBox="${area.join(" ")}"><defs>${wobble(area)}</defs><g filter="url(#hand)"><g stroke-linejoin="round" stroke-linecap="round">${svg}</g></g></svg>`;
+  return sharp(Buffer.from(doc), { unlimited: true }).extract({ left: m, top: m, width: w, height: h }).png().toBuffer();
+}
+
+async function saveScene(svg, file) {
+  const flat = await render(svg, [0, 0, W, H]);
+  await sharp(flat).removeAlpha().composite([{ input: paper }]).jpeg({ quality: 84, mozjpeg: true }).toFile(file);
+}
+
+async function saveLayer({ svg, box, mask }, file) {
+  const flat = await render(svg, box);
+  if (mask) return sharp(flat).webp({ lossless: true }).toFile(file);
+  const grain = await sharp(paper).extract({ left: 0, top: 0, width: box[2], height: box[3] }).toBuffer();
+  await sharp(flat).composite([{ input: grain, blend: "atop" }]).webp({ quality: 86, alphaQuality: 92 }).toFile(file);
+}
+
+/** Traços de água que se repetem na vertical, para correr sem emenda. */
+async function saveWater(file) {
+  seed = 71;
+  const w = 1000, h = 260;
+  const strokes = (count, sw, color, min, max) => {
+    let d = "";
+    for (let i = 0; i < count; i++) {
+      const x = rnd(-60, w), y = rnd(0, h), l = rnd(min, max), a = rnd(3, 9);
+      for (const copy of [-h, 0, h]) d += `M${pt(x, y + copy)}q${pt(l / 4, -a)} ${pt(l / 2, 0)}t${pt(l / 2, 0)}`;
+    }
+    return line(d, sw, color);
+  };
+  const svg = strokes(34, 7, C.deep, 70, 190) + strokes(20, 6, C.white, 60, 150) + strokes(52, 3.2, C.ink, 40, 130);
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><g stroke-linecap="round">${svg}</g></svg>`)).webp({ quality: 88 }).toFile(file);
+}
+
+const args = process.argv.slice(2);
+const layersOnly = args.includes("--layers");
+const only = args.find((arg) => !arg.startsWith("--"));
+const manifestFile = "src/scenes/layers.json";
+const manifest = JSON.parse(await readFile(manifestFile, "utf8").catch(() => "{}"));
+
+await mkdir("public/scenes", { recursive: true });
+await saveWater("public/scenes/water.webp");
 await Promise.all(
   Object.entries(scenes).filter(([name]) => !only || only === name).map(async ([name, draw]) => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W + 40}" height="${H + 40}" viewBox="-20 -20 ${W + 40} ${H + 40}"><defs>${wobble}</defs><g filter="url(#hand)"><g stroke-linejoin="round" stroke-linecap="round">${draw().join("")}</g></g></svg>`;
-    const flat = await sharp(Buffer.from(svg), { unlimited: true }).extract({ left: 20, top: 20, width: W, height: H }).removeAlpha().png().toBuffer();
-    await sharp(flat).composite([{ input: paper }]).jpeg({ quality: 84, mozjpeg: true }).toFile(`src/scenes/${name}.jpg`);
+    const items = draw().map((item) => (typeof item === "string" ? { full: item, base: item, layers: [] } : item));
+    const layers = items.flatMap((item) => item.layers);
+    // Posições em porcentagem da cena, prontas para o CSS.
+    const percent = (v, total) => Math.round((v / total) * 1e5) / 1e3;
+    manifest[name] = layers.map(({ name: layer, motion, box: [x, y, w, h] }) => ({
+      name: layer, motion, width: w, height: h,
+      left: percent(x, W), top: percent(y, H), size: percent(w, W),
+    }));
+    await Promise.all([
+      layersOnly || saveScene(items.map((item) => item.full).join(""), `src/scenes/${name}.jpg`),
+      saveScene(items.map((item) => item.base ?? "").join(""), `src/scenes/${name}-base.jpg`),
+      ...layers.map((layer) => saveLayer(layer, `public/scenes/${name}-${layer.name}.webp`)),
+    ]);
   }),
 );
+await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + "\n");

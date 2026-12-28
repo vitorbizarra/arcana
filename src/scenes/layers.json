@@ -1,0 +1,289 @@
+{
+  "road": [
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 645,
+      "height": 323,
+      "left": -3.833,
+      "top": 4.5,
+      "size": 26.875
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 694,
+      "height": 342,
+      "left": 53.875,
+      "top": 1.313,
+      "size": 28.917
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 595,
+      "height": 323,
+      "left": 80.5,
+      "top": 15.75,
+      "size": 24.792
+    },
+    {
+      "name": "cloud-4",
+      "motion": "drift",
+      "width": 521,
+      "height": 228,
+      "left": 2.917,
+      "top": 30.875,
+      "size": 21.708
+    },
+    {
+      "name": "rays",
+      "motion": "spin",
+      "width": 688,
+      "height": 688,
+      "left": 21.083,
+      "top": 2.875,
+      "size": 28.667
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 348,
+      "height": 348,
+      "left": 28.167,
+      "top": 13.5,
+      "size": 14.5
+    }
+  ],
+  "garden": [
+    {
+      "name": "rays",
+      "motion": "spin",
+      "width": 628,
+      "height": 628,
+      "left": 75.667,
+      "top": -7.75,
+      "size": 26.167
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 272,
+      "height": 272,
+      "left": 83.083,
+      "top": 3.375,
+      "size": 11.333
+    },
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 546,
+      "height": 228,
+      "left": 57.375,
+      "top": 18.375,
+      "size": 22.75
+    },
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 184,
+      "height": 184,
+      "left": 31.583,
+      "top": 12.063,
+      "size": 7.667
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 92,
+      "height": 92,
+      "left": 26.625,
+      "top": 17.125,
+      "size": 3.833
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 92,
+      "height": 92,
+      "left": 40.375,
+      "top": 17.125,
+      "size": 3.833
+    }
+  ],
+  "union": [
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 570,
+      "height": 285,
+      "left": -4.792,
+      "top": 8.938,
+      "size": 23.75
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 620,
+      "height": 304,
+      "left": 50.833,
+      "top": 5.125,
+      "size": 25.833
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 645,
+      "height": 323,
+      "left": 77.417,
+      "top": 13.875,
+      "size": 26.875
+    },
+    {
+      "name": "rays",
+      "motion": "spin",
+      "width": 408,
+      "height": 408,
+      "left": 20.042,
+      "top": 7.25,
+      "size": 17
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 216,
+      "height": 216,
+      "left": 24.042,
+      "top": 13.25,
+      "size": 9
+    },
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 88,
+      "height": 88,
+      "left": 34.417,
+      "top": 8.5,
+      "size": 3.667
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 84,
+      "height": 84,
+      "left": 48.042,
+      "top": 11.438,
+      "size": 3.5
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 76,
+      "height": 76,
+      "left": 48,
+      "top": 25.125,
+      "size": 3.167
+    },
+    {
+      "name": "river",
+      "motion": "river",
+      "width": 1000,
+      "height": 695,
+      "left": 14.583,
+      "top": 56.563,
+      "size": 41.667
+    }
+  ],
+  "wheel": [
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 595,
+      "height": 361,
+      "left": 0.083,
+      "top": 8.188,
+      "size": 24.792
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 620,
+      "height": 361,
+      "left": 45.417,
+      "top": 11.938,
+      "size": 25.833
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 694,
+      "height": 342,
+      "left": 75.125,
+      "top": 15.063,
+      "size": 28.917
+    },
+    {
+      "name": "cloud-4",
+      "motion": "drift",
+      "width": 521,
+      "height": 247,
+      "left": 64.167,
+      "top": 32.75,
+      "size": 21.708
+    },
+    {
+      "name": "wheel",
+      "motion": "wheel",
+      "width": 688,
+      "height": 688,
+      "left": 21.083,
+      "top": 7.875,
+      "size": 28.667
+    },
+    {
+      "name": "rays",
+      "motion": "spin-back",
+      "width": 269,
+      "height": 269,
+      "left": 29.833,
+      "top": 21,
+      "size": 11.208
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 269,
+      "height": 269,
+      "left": 29.833,
+      "top": 21,
+      "size": 11.208
+    },
+    {
+      "name": "cloud-5",
+      "motion": "drift",
+      "width": 645,
+      "height": 380,
+      "left": 8.25,
+      "top": 36.875,
+      "size": 26.875
+    },
+    {
+      "name": "cloud-6",
+      "motion": "drift",
+      "width": 670,
+      "height": 399,
+      "left": 35.625,
+      "top": 37.188,
+      "size": 27.917
+    },
+    {
+      "name": "cloud-7",
+      "motion": "drift",
+      "width": 645,
+      "height": 342,
+      "left": 22,
+      "top": 43.188,
+      "size": 26.875
+    }
+  ]
+}
