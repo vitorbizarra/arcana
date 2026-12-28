@@ -339,6 +339,37 @@ function birds(list) {
   return line(list.map(([x, y, s]) => `M${pt(x - 34 * s, y - 10 * s)}Q${pt(x - 14 * s, y - 24 * s)} ${pt(x, y)}Q${pt(x + 14 * s, y - 24 * s)} ${pt(x + 34 * s, y - 10 * s)}`).join(""), 5);
 }
 
+/** Dois riachos que se encontram e viram um só rio. */
+function confluence(y0, y1, spread) {
+  const mid = y0 + (y1 - y0) * 0.36;
+  const band = (pts, w0, w1) => {
+    const L = [], R = [];
+    pts.forEach(([x, y], i) => {
+      const w = w0 + (w1 - w0) * (i / (pts.length - 1)) ** 1.6;
+      L.push([x - w, y]); R.unshift([x + w, y]);
+    });
+    return smooth(L) + "L" + smooth(R).slice(1) + "Z";
+  };
+  const branch = (s) => band([[CX + s * spread, y0], [CX + s * spread * 0.62, y0 + (mid - y0) * 0.3], [CX + s * spread * 0.66, y0 + (mid - y0) * 0.62], [CX + s * 40, mid + 40]], 8, 62);
+  const parts = [branch(-1), branch(1), band([[CX, mid], [CX - 40, mid + 130], [CX + 50, mid + 290], [CX - 30, y1]], 84, 260)];
+  let out = parts.map((d) => `<path d="${d}" fill="${C.ink}" stroke="${C.ink}" stroke-width="12"/>`).join("");
+  out += parts.map((d) => `<path d="${d}" fill="${C.sky}"/>`).join("");
+  const box = [CX - spread - 60, y0, CX + spread + 60, y1];
+  for (const d of parts) out += hatch(d, box, { gap: 34, angle: 3, sw: 7, color: C.deep, broken: 0.6 }) + hatch(d, box, { gap: 46, angle: -3, sw: 6, color: C.white, broken: 0.72 }) + hatch(d, box, { gap: 24, angle: 1, sw: 3, broken: 0.6 });
+  return out;
+}
+
+function crescent(cx, cy, r) {
+  const top = pt(...polar(cx, cy, r, -2.1)), bottom = pt(...polar(cx, cy, r, 2.1));
+  const d = `M${top}A${r} ${r} 0 1 1 ${bottom}A${n(r * 0.9)} ${n(r * 0.9)} 0 0 0 ${top}Z`;
+  let shade = "";
+  for (let k = 0; k < 6; k++) {
+    const rr = r * (0.93 - k * 0.05);
+    shade += `M${pt(...polar(cx, cy, rr, -0.7 + k * 0.12))}A${n(rr)} ${n(rr)} 0 0 1 ${pt(...polar(cx, cy, rr, 1.25 - k * 0.1))}`;
+  }
+  return shape(d, C.white, 6.5) + line(shade, 5, C.grey) + line(shade, 2);
+}
+
 /** Roda de doze casas com as fases da lua. */
 function moonWheel(cx, cy, R) {
   const ring = (r, fill, sw = 6) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}"/>`;
@@ -400,6 +431,24 @@ const scenes = {
       garland([[CX - 400, 245], [CX - 230, 232], [CX - 90, 175], [CX + 90, 175], [CX + 230, 232], [CX + 400, 245]], 58, 1.1),
       garland([[CX - 372, 260], [CX - 385, 390], [CX - 365, 540]], 46), garland([[CX + 372, 260], [CX + 385, 390], [CX + 365, 500]], 46),
       garland([[-20, 1530], [260, 1570], [520, 1510], [640, 1640]], 62), garland([[1120, 1640], [1450, 1540], [1900, 1580], [2420, 1510]], 62),
+    ];
+  },
+  union: () => {
+    seed = 53;
+    return [
+      sky("#e9a56f", "#f2c08f"),
+      cloud(170, 300, 460, 150), cloud(1530, 250, 500, 160), cloud(2180, 400, 520, 170),
+      sun(CX - 165, 320, 92, 190, { rays: 24 }), crescent(CX + 190, 320, 118),
+      star(CX + 20, 180, 30, 8, C.white), star(CX + 345, 225, 28, 8, C.white), star(CX + 340, 440, 24, 8, C.white),
+      birds([[1330, 520, 0.9], [1410, 480, 0.9]]),
+      mountains(1010, [[90, 740, 300], [2230, 680, 360], [1760, 730, 330], [1420, 800, 250], [420, 830, 220], [CX, 800, 240]], C.sky, C.deep),
+      hill([[-40, 930], [420, 880], [CX, 925], [1300, 880], [1900, 930], [2440, 890]], C.green, "#a9b65c", { ticks: 260, depth: 210 }),
+      hill([[-40, 1090], [500, 1050], [CX, 1085], [1500, 1040], [2440, 1100]], C.dark, C.green, { ticks: 220, depth: 200 }),
+      hill([[-40, 1220], [600, 1190], [1200, 1230], [1800, 1180], [2440, 1240]], C.green, "#a9b65c", { ticks: 320, depth: 400, flowers: 30 }),
+      confluence(915, 1650, 430),
+      tree(CX - 215, 935, 0.72), tree(CX + 215, 935, 0.72),
+      garland([[CX - 180, 655], [CX - 95, 735], [CX, 760], [CX + 95, 735], [CX + 180, 655]], 50, 1.1),
+      garland([[-20, 1540], [240, 1570], [460, 1520], [560, 1640]], 62), garland([[1180, 1640], [1480, 1540], [1900, 1580], [2420, 1500]], 62),
     ];
   },
   wheel: () => {
