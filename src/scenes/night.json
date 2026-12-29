@@ -16,6 +16,22 @@
     "size": 100
   },
   {
+    "name": "night-windows",
+    "width": 140,
+    "height": 160,
+    "left": 47.917,
+    "top": 45.625,
+    "size": 5.833
+  },
+  {
+    "name": "night-blink",
+    "width": 87,
+    "height": 71,
+    "left": 36.25,
+    "top": 18.938,
+    "size": 3.625
+  },
+  {
     "name": "crescent",
     "width": 430,
     "height": 430,

@@ -6,6 +6,7 @@ import night from "@/scenes/night.json";
 import road from "@/scenes/road-base.jpg";
 import union from "@/scenes/union-base.jpg";
 import wheel from "@/scenes/wheel-base.jpg";
+import { Petal } from "./Petal";
 import styles from "./Scene.module.css";
 import type { ImageSource } from "./WarmScenes";
 
@@ -32,7 +33,7 @@ function layerImage(scene: SceneName, layer: Omit<Layer, "motion">) {
 
 /** Imagens que precisam estar prontas quando o cenário entra em cena. */
 export function sceneSources(name: SceneName): ImageSource[] {
-  const main = layers[name].filter(({ motion }) => motion !== "drift" && motion !== "river");
+  const main = layers[name].filter(({ motion }) => !["drift", "river", "blink"].includes(motion));
   return [
     { src: BASES[name], alt: "", fill: true, sizes: BASE_SIZES },
     ...main.map((layer) => layerImage(name, layer)),
@@ -44,9 +45,31 @@ export function sceneSources(name: SceneName): ImageSource[] {
 
 const PETALS = Array.from({ length: 12 }, (_, i) => ({
   left: `${18 + ((i * 13) % 34)}%`,
-  "--duration": `${11 + ((i * 5) % 7)}s`,
+  "--duration": `${8 + ((i * 5) % 5)}s`,
   "--delay": `${-((i * 37) % 17)}s`,
 }));
+
+const FIREFLIES = Array.from({ length: 16 }, (_, i) => ({
+  left: `${20 + ((i * 17) % 53)}%`,
+  top: `${64 + ((i * 11) % 31)}%`,
+  "--duration": `${3 + ((i * 3) % 5) * 0.6}s`,
+  "--delay": `${-((i * 7) % 11)}s`,
+}));
+
+const [MOON, MOON_BLINK] = ["crescent", "night-blink"].map(
+  (name) => night.find((layer) => layer.name === name)!,
+);
+const SKY_LIGHTS = night.filter((layer) => layer !== MOON && layer !== MOON_BLINK);
+
+/** Posição de uma camada em relação a outra, em vez de à cena. */
+function within(inner: Place, outer: Place) {
+  return {
+    left: `${((inner.left - outer.left) / outer.size) * 100}%`,
+    // A cena tem proporção 3 por 2: a altura dela vale dois terços da largura.
+    top: `${(((inner.top - outer.top) * 2) / 3 / outer.size) * 100}%`,
+    width: `${(inner.size / outer.size) * 100}%`,
+  };
+}
 
 /**
  * Cenário original da página, em tela cheia. A base fica parada e as camadas
@@ -72,9 +95,18 @@ export function Scene({ name }: { name: SceneName }) {
                 key={layer.name}
                 className={styles.layer}
                 data-motion={layer.motion}
+                data-layer={layer.name}
+                data-face={layer.name === "face" ? "sun" : undefined}
+                data-blink={layer.motion === "blink" || undefined}
                 {...layerImage(name, layer)}
                 alt=""
-                loading={layer.motion === "drift" ? "lazy" : "eager"}
+                // Sem as montanhas e as colinas, a base é só céu: elas chegam junto com ela.
+                {...(layer.motion === "plane"
+                  ? { preload: true }
+                  : {
+                      loading:
+                        layer.motion === "drift" || layer.motion === "blink" ? "lazy" : "eager",
+                    })}
                 style={
                   {
                     ...position(layer),
@@ -89,8 +121,8 @@ export function Scene({ name }: { name: SceneName }) {
           {name === "road" && (
             <>
               <div className={styles.light} />
-              {/* Lua e estrelas, que tomam o lugar do sol. */}
-              {night.map(({ name: layer, ...rest }) => (
+              {/* Lua, estrelas e janelas acesas, por cima da luz da noite. */}
+              {SKY_LIGHTS.map(({ name: layer, ...rest }) => (
                 <Image
                   key={layer}
                   className={`${styles.layer} ${styles.night}`}
@@ -101,19 +133,50 @@ export function Scene({ name }: { name: SceneName }) {
                   style={position(rest)}
                 />
               ))}
+              <div
+                className={`${styles.layer} ${styles.night} ${styles.moon}`}
+                data-face="moon"
+                style={position(MOON)}
+              >
+                <Image
+                  className={styles.layer}
+                  {...layerImage(name, MOON)}
+                  alt=""
+                  loading="lazy"
+                  style={within(MOON, MOON)}
+                />
+                <Image
+                  className={styles.layer}
+                  data-motion="blink"
+                  data-blink
+                  {...layerImage(name, MOON_BLINK)}
+                  alt=""
+                  loading="lazy"
+                  style={within(MOON_BLINK, MOON)}
+                />
+              </div>
+              <svg className={`${styles.night} ${styles.shooting}`} viewBox="0 0 200 60">
+                <path d="M8 56L172 14l6 8Z" fill="#f7e27a" opacity="0.75" />
+                <path
+                  d="M178 2l4 11 12 3-11 5-3 12-6-10-12-1 9-8-3-11 9 6Z"
+                  fill="#f7e27a"
+                  stroke="var(--ink)"
+                  strokeWidth="1.5"
+                />
+              </svg>
+              {FIREFLIES.map((style, i) => (
+                <span
+                  key={i}
+                  className={`${styles.night} ${styles.firefly}`}
+                  style={style as CSSProperties}
+                />
+              ))}
             </>
           )}
           {name === "garden" &&
             PETALS.map((style, i) => (
               <span key={i} className={styles.petal} style={style as CSSProperties}>
-                <svg viewBox="0 0 20 16">
-                  <path
-                    d="M2 9C3 2 11 0 18 4c0 7-7 12-12 10-2-1-4-3-4-5Zm3 0c4 0 7-1 10-3"
-                    fill="var(--red)"
-                    stroke="var(--ink)"
-                    strokeWidth="1.6"
-                  />
-                </svg>
+                <Petal />
               </span>
             ))}
         </div>
@@ -149,6 +212,8 @@ function River({ scene, layer }: { scene: SceneName; layer: Layer }) {
   );
 }
 
-function position({ left, top, size }: Pick<Layer, "left" | "top" | "size">) {
+type Place = Pick<Layer, "left" | "top" | "size">;
+
+function position({ left, top, size }: Place) {
   return { left: `${left}%`, top: `${top}%`, width: `${size}%` };
 }

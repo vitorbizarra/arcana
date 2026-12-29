@@ -73,6 +73,20 @@ const movingCloud = (name, cx, cy, w, h, ...colors) =>
 
 const movingStar = (name, x, y, r, ...rest) => moving(name, "twinkle", square(x, y, r + 14), star(x, y, r, ...rest));
 
+/** Plano do teatro de papel: vira uma camada que sobe em velocidade própria ao rolar. */
+const plane = (name, top, ...svgs) => moving(name, "plane", [0, top, W, H - top], svgs.join(""));
+
+/** Pálpebras fechadas, por cima dos olhos do rosto do sol. */
+function sunBlink(cx, cy, r, fill) {
+  const u = r / 100, P = (x, y) => pt(cx + x * u, cy + y * u);
+  let out = "";
+  for (const s of [-1, 1]) {
+    out += `<path d="M${P(s * 57, -12)}Q${P(s * 36, -38)} ${P(s * 13.5, -14)}L${P(s * 14, 0)}Q${P(s * 34, 14)} ${P(s * 54, 1)}Z" fill="${fill}"/>`;
+    out += line(`M${P(s * 53, -11)}Q${P(s * 35, 7)} ${P(s * 17, -9)}M${P(s * 45, -4)}l${pt(s * 4 * u, 7 * u)}M${P(s * 35, -2)}l${pt(0, 8 * u)}M${P(s * 25, -4)}l${pt(-s * 4 * u, 7 * u)}`, 4.5);
+  }
+  return { name: "blink", motion: "blink", box: [cx - 62 * u, cy - 40 * u, 124 * u, 58 * u].map(Math.round), svg: out };
+}
+
 function movingSun(cx, cy, r, reach, options) {
   const part = (name) => sun(cx, cy, r, reach, { ...options, part: name });
   const box = square(cx, cy, reach + 14);
@@ -81,6 +95,7 @@ function movingSun(cx, cy, r, reach, options) {
     layers: [
       { name: "rays", motion: "spin", box, svg: part("rays") },
       { name: "face", motion: "still", box: square(cx, cy, r + 16), svg: part("face") },
+      ...(options?.face === false ? [] : [sunBlink(cx, cy, r, options?.fill ?? C.yellow)]),
     ],
   };
 }
@@ -434,6 +449,7 @@ function moonWheel(cx, cy, R) {
       { name: "wheel", motion: "wheel", box, svg: out },
       { name: "rays", motion: "spin-back", box: inner, svg: center("rays") },
       { name: "face", motion: "still", box: inner, svg: center("face") },
+      sunBlink(cx, cy, Math.round(R * 0.2), C.yellow),
     ],
   };
 }
@@ -446,13 +462,14 @@ const scenes = {
       movingCloud("cloud-1", 230, 250, 520, 170), movingCloud("cloud-2", 1640, 210, 560, 180), movingCloud("cloud-3", 2230, 430, 480, 170), movingCloud("cloud-4", 330, 620, 420, 120),
       movingSun(CX, 390, 158, 330),
       birds([[1330, 420, 1], [1420, 370, 0.8], [1395, 480, 0.6]]),
-      mountains(1010, [[250, 700, 330], [2080, 640, 380], [1500, 690, 330], [620, 770, 270], [1160, 740, 290], [1800, 800, 240], [880, 850, 200]], C.sky, C.deep),
+      plane("mountains", 560, mountains(1010, [[250, 700, 330], [2080, 640, 380], [1500, 690, 330], [620, 770, 270], [1160, 740, 290], [1800, 800, 240], [880, 850, 200]], C.sky, C.deep)),
+      plane("land", 680,
       hill([[-40, 930], [300, 890], [700, 950], [1100, 900], [1600, 945], [2100, 880], [2440, 930]], C.green, "#a9b65c", { ticks: 210, depth: 190 }),
       castle(1190, 912, 0.95),
       hill([[-40, 1040], [420, 1090], [900, 1035], [1400, 1100], [1900, 1030], [2440, 1090]], C.dark, C.green, { ticks: 240, depth: 200 }),
       hill([[-40, 1190], [500, 1140], [1000, 1200], [1600, 1150], [2440, 1220]], C.green, "#a9b65c", { ticks: 330, depth: 420, flowers: 26 }),
-      road([[1000, 922], [930, 975], [1010, 1030], [1060, 1090], [900, 1170], [780, 1270], [900, 1420], [1000, 1640]], 9, 175),
-      garland([[-20, 1560], [220, 1510], [470, 1580], [640, 1640]], 62), garland([[1330, 1640], [1600, 1540], [1950, 1580], [2420, 1500]], 62),
+      road([[1000, 922], [930, 975], [1010, 1030], [1060, 1090], [900, 1170], [780, 1270], [900, 1420], [1000, 1640]], 9, 175)),
+      plane("roses", 1400, garland([[-20, 1560], [220, 1510], [470, 1580], [640, 1640]], 62), garland([[1330, 1640], [1600, 1540], [1950, 1580], [2420, 1500]], 62)),
     ];
   },
   garden: () => {
@@ -548,9 +565,17 @@ function moonProfile(cx, cy, r) {
 function nightLayers() {
   const stars = (list) => list.map(([x, y, r]) => nightStar(x, y, r * 1.3, 0)).join("");
   const area = [0, 0, W, 760];
+  // As janelas ficam no lugar exato das que castle() desenha.
+  const windows = [[1180, 788.5], [1257, 819], [1216, 843.5], [1221, 764]].map(([x, y]) =>
+    `<rect x="${x - 5}" y="${y - 5}" width="19" height="29" rx="8" fill="#f7e27a" opacity="0.35"/><rect x="${x}" y="${y}" width="9" height="19" fill="#ffe98a"/>`).join("");
+  const u = 1.98, P = (x, y) => pt(CX + x * u, 370 + y * u);
+  const wink = `<path d="M${P(15.5, -13)}Q${P(27, -30)} ${P(48, -17)}L${P(45, -7)}Q${P(30, -2)} ${P(17, -9)}Z" fill="${C.yellow}"/>`
+    + line(`M${P(19, -14)}Q${P(30, -3)} ${P(44, -15)}M${P(24, -10)}l${pt(-3 * u, 5 * u)}M${P(31, -8)}l${pt(0, 6 * u)}M${P(38, -10)}l${pt(3 * u, 5 * u)}`, 3.6);
   return [
     { name: "night-stars-1", box: area, svg: stars([[560, 150, 30], [700, 640, 16], [1080, 180, 22], [1190, 560, 30], [1290, 120, 16], [1560, 520, 26], [1980, 640, 20], [2150, 170, 28], [90, 130, 18], [520, 520, 14], [1750, 660, 14], [660, 80, 13]]) },
     { name: "night-stars-2", box: area, svg: stars([[470, 330, 16], [610, 320, 22], [1130, 380, 14], [1020, 630, 24], [1260, 330, 20], [1430, 250, 14], [1480, 640, 16], [1880, 560, 30], [2060, 330, 16], [2330, 110, 20], [60, 480, 22], [930, 110, 14]]) },
+    { name: "night-windows", box: [1150, 730, 140, 160], svg: windows },
+    { name: "night-blink", box: [CX + 10 * u, 370 - 34 * u, 44 * u, 36 * u].map(Math.round), svg: wink },
     { name: "crescent", box: square(CX, 370, 215), svg: moonProfile(CX, 370, 198) },
   ];
 }

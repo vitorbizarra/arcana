@@ -99,7 +99,8 @@ petals fall and the river runs, all at a few frames per second like hand-drawn a
 stays still for visitors who ask their device for reduced motion.
 
 The road also follows the visitor's clock: dawn, day, dusk, and a night where the moon and stars take
-the place of the sun.
+the place of the sun. Its mountains, land and roses are separate planes that rise at different
+speeds on scroll, like a paper theater, and the sun and the moon answer when touched.
 
 | <img src="src/scenes/road.jpg" alt="A road winding from a sun with a face toward a castle and mountains"> | <img src="src/scenes/garden.jpg" alt="A fruit tree between a dark and a light pillar joined by a rose garland"> |
 | :-: | :-: |

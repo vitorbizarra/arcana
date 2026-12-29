@@ -55,37 +55,72 @@
   display: block;
 }
 
-:global(html[data-hour="night"]) .stage[data-scene="road"] .layer:is([data-motion="spin"], [data-motion="still"]) {
+:global(html[data-hour="night"]) .stage[data-scene="road"] > .layer:is([data-motion="spin"], [data-motion="still"], [data-motion="blink"]) {
   display: none;
 }
 
+.moon {
+  aspect-ratio: 1;
+}
+
+/* As janelas do castelo tremulam como velas. */
+.night[data-night="night-windows"] {
+  animation: glimmer 1.2s steps(4) infinite alternate;
+}
+
+/* Uma estrela cadente por minuto, e a primeira pouco depois de a pessoa chegar. */
+.shooting {
+  position: absolute;
+  top: 9%;
+  left: 52%;
+  width: 9%;
+  opacity: 0;
+  animation: shoot 60s 5s steps(1200) infinite;
+}
+
+.firefly {
+  position: absolute;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #f7e27a;
+  box-shadow: 0 0 0.6rem 0.25rem rgb(247 226 122 / 0.55);
+  animation: wander var(--duration) var(--delay) steps(40) infinite;
+}
+
 .night[data-night="night-stars-1"] {
-  animation: glimmer 3.4s steps(6) infinite alternate;
+  animation: glimmer 1.3s steps(6) infinite alternate;
 }
 
 .night[data-night="night-stars-2"] {
-  animation: glimmer 4.6s -2s steps(6) infinite alternate;
+  animation: glimmer 1.7s -0.8s steps(6) infinite alternate;
+}
+
+/* Pálpebras: ficam invisíveis e aparecem por um instante. */
+.layer[data-motion="blink"] {
+  opacity: 0;
+  animation: blink 7s 2s step-end infinite;
 }
 
 /* steps() dá o ritmo de poucos quadros por segundo da animação manual. */
 .layer[data-motion="spin"] {
-  animation: spin 160s steps(960) infinite;
+  animation: spin 100s steps(600) infinite;
 }
 
 .layer[data-motion="spin-back"] {
-  animation: spin 90s steps(540) infinite reverse;
+  animation: spin 60s steps(360) infinite reverse;
 }
 
 .layer[data-motion="wheel"] {
-  animation: spin 200s steps(1200) infinite;
+  animation: spin 130s steps(780) infinite;
 }
 
 .layer[data-motion="drift"] {
-  animation: drift 36s steps(180) infinite alternate;
+  animation: drift 22s steps(132) infinite alternate;
 }
 
 .layer[data-motion="twinkle"] {
-  animation: twinkle 2.6s var(--delay) steps(4) infinite alternate;
+  animation: twinkle 1.3s var(--delay) steps(5) infinite alternate;
 }
 
 .river {
@@ -98,7 +133,7 @@
   position: absolute;
   inset: 0;
   background: url("/scenes/water.webp");
-  animation: flow 9s steps(72) infinite;
+  animation: flow 7s steps(70) infinite;
 }
 
 /* O trilho tem a altura da queda; a pétala fica no topo dele. */
@@ -113,6 +148,107 @@
 .petal svg {
   display: block;
   animation: sway 2.4s var(--delay) steps(14) infinite alternate;
+}
+
+/*
+ * Teatro de papel: ao rolar, o que está perto sobe mais do que o que está longe. Os planos
+ * começam abaixo do lugar deles, então nunca abrem fresta embaixo.
+ */
+@supports (animation-timeline: scroll()) {
+  .layer[data-motion="plane"],
+  .night[data-night="night-windows"] {
+    --rise: 0.03;
+  }
+
+  .layer[data-layer="mountains"] {
+    --rise: 0.012;
+  }
+
+  .layer[data-layer="roses"] {
+    --rise: 0.055;
+  }
+
+  .layer[data-motion="plane"] {
+    animation: rise linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+
+  .night[data-night="night-windows"] {
+    animation:
+      glimmer 1.2s steps(4) infinite alternate,
+      rise linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 100vh;
+  }
+
+  .layer[data-motion="drift"] {
+    animation:
+      drift 22s steps(132) infinite alternate,
+      lift linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 100vh;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 calc(var(--width) * var(--rise));
+  }
+}
+
+@keyframes lift {
+  to {
+    translate: 0 calc(var(--width) * -0.02);
+  }
+}
+
+@keyframes blink {
+  0%,
+  47%,
+  51%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  49% {
+    opacity: 1;
+  }
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translate(260%, -120%) rotate(180deg);
+  }
+  0.1%,
+  1.4% {
+    opacity: 1;
+  }
+  2%,
+  100% {
+    opacity: 0;
+    transform: translate(-190%, 190%) rotate(180deg);
+  }
+}
+
+@keyframes wander {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+    transform: translate(1.2rem, -1.4rem);
+  }
+  50% {
+    opacity: 0.15;
+    transform: translate(2.2rem, -0.4rem);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(0.6rem, 0.8rem);
+  }
 }
 
 @keyframes spin {
@@ -169,13 +305,14 @@
 }
 
 /* Botão "Pausar animações", no rodapé. */
-:global(html[data-scene-paused]) :is(.layer, .water, .petal, .petal svg) {
+:global(html[data-scene-paused]) :is(.layer, .water, .petal, .petal svg, .shooting, .firefly) {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .layer[data-motion],
   .night,
+  .night[data-night],
   .water {
     animation: none;
   }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Federo, Goudy_Bookletter_1911 } from "next/font/google";
 import { SceneHour } from "@/components/SceneHour";
+import { SceneLife } from "@/components/SceneLife";
 import { HOUR_SCRIPT } from "@/lib/hour";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: HOUR_SCRIPT }} />
         <SceneHour />
+        <SceneLife />
         {children}
       </body>
     </html>

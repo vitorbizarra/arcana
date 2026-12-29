@@ -53,6 +53,42 @@
       "left": 28.167,
       "top": 13.5,
       "size": 14.5
+    },
+    {
+      "name": "blink",
+      "motion": "blink",
+      "width": 196,
+      "height": 92,
+      "left": 31.333,
+      "top": 20.438,
+      "size": 8.167
+    },
+    {
+      "name": "mountains",
+      "motion": "plane",
+      "width": 2400,
+      "height": 1040,
+      "left": 0,
+      "top": 35,
+      "size": 100
+    },
+    {
+      "name": "land",
+      "motion": "plane",
+      "width": 2400,
+      "height": 920,
+      "left": 0,
+      "top": 42.5,
+      "size": 100
+    },
+    {
+      "name": "roses",
+      "motion": "plane",
+      "width": 2400,
+      "height": 200,
+      "left": 0,
+      "top": 87.5,
+      "size": 100
     }
   ],
   "garden": [
@@ -158,6 +194,15 @@
       "size": 9
     },
     {
+      "name": "blink",
+      "motion": "blink",
+      "width": 114,
+      "height": 53,
+      "left": 26.167,
+      "top": 17.688,
+      "size": 4.75
+    },
+    {
       "name": "star-1",
       "motion": "twinkle",
       "width": 88,
@@ -257,6 +302,15 @@
       "left": 29.833,
       "top": 21,
       "size": 11.208
+    },
+    {
+      "name": "blink",
+      "motion": "blink",
+      "width": 82,
+      "height": 38,
+      "left": 33.708,
+      "top": 27.75,
+      "size": 3.417
     },
     {
       "name": "cloud-5",
