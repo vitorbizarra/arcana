@@ -43,8 +43,7 @@
   font-size: 1rem;
 }
 
-.grid img,
-.picture {
+.grid img {
   display: block;
   width: 100%;
   height: auto;
@@ -60,11 +59,6 @@
   display: grid;
   justify-items: center;
   gap: 1.5rem;
-}
-
-.arcanum .picture {
-  width: min(60vw, 16rem);
-  border-radius: 12px;
 }
 
 .plate {
@@ -176,12 +170,6 @@
     justify-content: center;
     align-items: start;
     gap: clamp(2rem, 4vw, 4rem);
-  }
-
-  .arcanum .picture {
-    position: sticky;
-    top: calc(var(--nav-height) + 2.5rem);
-    width: min(24rem, 34vw, calc((100vh - var(--nav-height) - 5rem) * 0.58));
   }
 
   .plate {

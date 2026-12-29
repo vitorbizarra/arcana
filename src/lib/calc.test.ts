@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
+import { SYMBOLS } from "./symbols.ts";
 import { DAILY } from "./readings/daily.ts";
 import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
@@ -82,6 +83,14 @@ test("carta do dia passa pelo baralho todo e não se repete em dias seguidos", (
     assert.equal(new Set(cards.slice(i, i + 22)).size, 22);
   }
   assert.ok(cards.every((card, i) => card !== cards[i - 1]));
+});
+
+test("todo arcano tem símbolos dentro da carta", () => {
+  assert.equal(SYMBOLS.length, ARCANA.length);
+  for (const symbols of SYMBOLS) {
+    assert.ok(symbols.length >= 3);
+    for (const { x, y } of symbols) assert.ok(x > 5 && x < 95 && y > 3 && y < 92);
+  }
 });
 
 test("cada arcano tem um endereço próprio e sem acentos", () => {

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArcanumPicture } from "@/components/ArcanumPicture";
 import { Interpretation } from "@/components/Interpretation";
 import { Shell } from "@/components/Shell";
-import { ARCANA, arcanumPath, arcanumSlug, cardImage } from "@/lib/arcana";
+import { ARCANA, arcanumPath, arcanumSlug } from "@/lib/arcana";
 import { ANNUAL } from "@/lib/readings/annual";
 import { PERSONAL } from "@/lib/readings/personal";
 import { RELATIONSHIP } from "@/lib/readings/relationship";
 import { pageMetadata } from "@/lib/site";
+import { SYMBOLS } from "@/lib/symbols";
 import styles from "../arcanos.module.css";
 
 /** As âncoras são usadas pelos links de compartilhamento, em lib/share.ts. */
@@ -87,15 +88,7 @@ export default async function ArcanumPage({ params }: PageProps<"/arcanos/[slug]
       }
     >
       <div className={styles.arcanum}>
-        <Image
-          className={styles.picture}
-          src={cardImage(index)}
-          alt={`Carta ${card.name} do tarot Rider-Waite-Smith`}
-          width={960}
-          height={1655}
-          preload
-          sizes="(min-width: 960px) 24rem, 60vw"
-        />
+        <ArcanumPicture arcanum={index} name={card.name} symbols={SYMBOLS[index]} />
         <article className={styles.plate}>
           <header>
             <p className={styles.numeral}>{card.numeral}</p>
