@@ -236,7 +236,7 @@
   }
 }
 
-/* No desktop cada seção é um quadro sobre o cenário: três em cima, dois no meio. */
+/* No desktop cada seção é um quadro sobre o cenário: três em cima, a cor da virada numa faixa e dois embaixo. */
 @media (min-width: 960px) {
   /*
    * O título ocupa o céu à direita do sol, na altura do rosto dele: 23,5% da altura da
@@ -278,6 +278,10 @@
     grid-template-rows: 1fr auto;
     gap: 1rem 1.75rem;
     padding: 1.5rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
   }
 
   .door {

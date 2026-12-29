@@ -6,6 +6,7 @@ import { CardHand } from "@/components/CardHand";
 import { DailyTeaser } from "@/components/DailyTeaser";
 import { HERO_ID } from "@/components/Hero";
 import { HomeBirth } from "@/components/HomeBirth";
+import { RobeCard } from "@/components/RobeCard";
 import { sceneSources } from "@/components/Scene";
 import { Shell } from "@/components/Shell";
 import { WarmScenes } from "@/components/WarmScenes";
@@ -107,6 +108,22 @@ export default function Home() {
             <span className={styles.go}>Calcular</span>
           </Link>
         ))}
+
+        <Link href="/cor-da-virada" className={`${styles.panel} ${styles.wide}`}>
+          <div className={styles.fan}>
+            {(["turquoise", "red", "yellow"] as const).map((color) => (
+              <div key={color}>
+                <RobeCard colors={[color]} top="" bottom="" />
+              </div>
+            ))}
+          </div>
+          <div className={styles.text}>
+            <h2>Cor da virada</h2>
+            <h3>Que cor vestir no Réveillon?</h3>
+            <p>A cor do seu ano pessoal na numerologia e um jeito de usá-la na festa.</p>
+          </div>
+          <span className={styles.go}>Descobrir</span>
+        </Link>
 
         <DailyTeaser />
 
