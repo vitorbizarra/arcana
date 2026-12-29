@@ -228,14 +228,18 @@
 
 /* No desktop cada seção é um quadro sobre o cenário: três em cima, dois no meio. */
 @media (min-width: 960px) {
-  /* O título ocupa o céu à direita do sol. */
+  /*
+   * O título ocupa o céu à direita do sol, na altura do rosto dele: 23,5% da altura da
+   * arte. Os 15rem são o quadro da data e o vão, que fecham a primeira tela.
+   */
   .intro {
-    min-height: max(17rem, calc(100svh - var(--nav-height) - 27rem));
+    min-height: max(17rem, calc(100svh - var(--nav-height) - 15rem));
     max-width: 70rem;
     margin: 0 auto;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: flex-end;
-    padding: 1.5rem 2rem;
+    padding: max(1.5rem, calc(max(66.67vw, 100svh) * 0.235 - var(--nav-height) - 5rem)) 2rem
+      1.5rem;
     -webkit-text-stroke-width: 9px;
   }
 

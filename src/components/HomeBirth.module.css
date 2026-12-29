@@ -29,6 +29,7 @@
 @media (min-width: 960px) {
   .birth {
     grid-column: 1 / -1;
+    min-height: 13.5rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: center;
