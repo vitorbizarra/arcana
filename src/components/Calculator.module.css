@@ -517,6 +517,24 @@
   text-underline-offset: 0.2em;
 }
 
+.remember {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.remember input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--red-deep);
+  cursor: pointer;
+}
+
 .status {
   grid-column: 1 / -1;
   order: 1;

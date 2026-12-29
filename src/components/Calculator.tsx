@@ -13,9 +13,16 @@ import {
   type Reduction,
 } from "@/lib/calc";
 import { spinWheel } from "@/lib/motion";
+import { forgetBirth, rememberBirth, useRememberedBirth } from "@/lib/remembered";
 import { ANNUAL } from "@/lib/readings/annual";
 import { PERSONAL } from "@/lib/readings/personal";
-import { BirthDateFields, EMPTY_DATE, readBirthDate, today } from "./BirthDateFields";
+import {
+  BirthDateFields,
+  EMPTY_DATE,
+  readBirthDate,
+  today,
+  type DateValues,
+} from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
 import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
@@ -32,7 +39,12 @@ type Result = {
 };
 
 export function Calculator({ kind, title, lede }: { kind: Kind; title: string; lede: string }) {
-  const [values, setValues] = useState(EMPTY_DATE);
+  const remembered = useRememberedBirth();
+  // Enquanto a pessoa não mexe, valem a data guardada e a escolha de guardá-la.
+  const [edited, setEdited] = useState<DateValues | null>(null);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const values = edited ?? remembered ?? EMPTY_DATE;
+  const remember = choice ?? remembered !== null;
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
@@ -43,6 +55,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
       setError(error);
       return;
     }
+    if (remember) rememberBirth(values);
     if (kind === "personal") {
       setResult({ birth, reduction: personalArcanum(birth) });
       return;
@@ -76,10 +89,24 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
           error={error}
           autoComplete
           onChange={(next) => {
-            setValues(next);
+            setEdited(next);
             setError("");
           }}
         />
+        <label className={styles.remember}>
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(event) => {
+              setChoice(event.target.checked);
+              if (event.target.checked) return;
+              // A data some do aparelho na hora, mas continua no formulário.
+              setEdited(values);
+              forgetBirth();
+            }}
+          />
+          Lembrar minha data neste aparelho
+        </label>
         <button type="submit">Revelar arcano</button>
       </form>
     </Hero>
