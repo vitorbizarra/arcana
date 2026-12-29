@@ -73,7 +73,7 @@
   --shuffle: 1.5s;
   /* As cartas do maço não podem criar rolagem lateral. */
   overflow-x: clip;
-  padding: 0 0.75rem 1.5rem;
+  padding: 0 calc(0.75rem + var(--safe-right)) 1.5rem calc(0.75rem + var(--safe-left));
   /* Não pode ser grid: a carta só ficaria presa dentro da própria linha. */
   display: flex;
   flex-direction: column;

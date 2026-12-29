@@ -60,6 +60,7 @@
   height: 100dvh;
   max-height: none;
   margin: 0;
+  overscroll-behavior: contain;
   padding: 0 var(--safe-right) 0 0;
   color: var(--ink);
   background: var(--paper);

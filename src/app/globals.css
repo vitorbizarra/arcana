@@ -41,6 +41,13 @@ body {
     serif;
 }
 
+/* Toques rápidos seguidos não dão zoom na página. */
+a,
+button,
+label {
+  touch-action: manipulation;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

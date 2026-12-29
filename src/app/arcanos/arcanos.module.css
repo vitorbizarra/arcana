@@ -6,7 +6,7 @@
 
 .index {
   max-width: 70rem;
-  margin: 1.5rem 0.75rem;
+  margin: 1.5rem calc(0.75rem + var(--safe-right)) 1.5rem calc(0.75rem + var(--safe-left));
   padding: 1.5rem 1rem;
   text-align: center;
 }
@@ -55,7 +55,7 @@
 }
 
 .arcanum {
-  padding: 1.5rem 0.75rem;
+  padding: 1.5rem calc(0.75rem + var(--safe-right)) 1.5rem calc(0.75rem + var(--safe-left));
   display: grid;
   justify-items: center;
   gap: 1.5rem;
