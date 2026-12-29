@@ -64,6 +64,7 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
           <Interpretation
             opening={ARCANA[result.arcanum].relationship}
             reading={RELATIONSHIP[result.arcanum]}
+            collapsible
           />
           <Sum reduction={result} />
         </Plate>

@@ -148,15 +148,17 @@ export function Plate({
       <p className={styles.numeral}>{card.numeral}</p>
       <h2>{card.name}</h2>
       <p className={styles.keywords}>{card.keywords}</p>
-      {children}
-      <div className={styles.actions}>
+      <div className={styles.share}>
         <ShareButton kind={kind} arcanum={arcanum} excerpts={excerpts} />
-        {onReset && (
+      </div>
+      {children}
+      {onReset && (
+        <div className={styles.actions}>
           <button type="button" className={styles.action} onClick={onReset}>
             Calcular outra data
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <p className={styles.more}>
         <Link href={arcanumPath(arcanum)}>Conheça a carta {card.name}</Link>
       </p>

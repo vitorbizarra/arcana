@@ -118,6 +118,7 @@ function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: 
       <Interpretation
         opening={ARCANA[reduction.arcanum][kind]}
         reading={READINGS[kind][reduction.arcanum]}
+        collapsible
       />
       {cycle && (
         <Together personal={personalArcanum(birth).arcanum} annual={reduction.arcanum} />

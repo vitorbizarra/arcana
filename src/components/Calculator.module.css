@@ -452,6 +452,77 @@
   text-wrap: pretty;
 }
 
+/* Âmbitos da vida: o primeiro já vem aberto, para mostrar como funciona. */
+.accordion {
+  margin-top: 1.25rem;
+  border: 2px solid var(--ink);
+}
+
+.accordion details + details {
+  border-top: 2px solid var(--ink);
+}
+
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.9rem;
+  font: 1.2rem/1.25 var(--display);
+  list-style: none;
+  cursor: pointer;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary:focus-visible {
+  outline-color: var(--red);
+  outline-offset: -4px;
+}
+
+.accordion summary svg {
+  flex: none;
+  transition: transform 0.2s ease-out;
+}
+
+.accordion [open] summary svg {
+  transform: rotate(180deg);
+}
+
+.accordion p {
+  padding: 0.1rem 0.9rem 0.9rem;
+  text-wrap: pretty;
+}
+
+/* Onde o navegador permite, o texto abre deslizando. */
+@supports (interpolate-size: allow-keywords) {
+  .accordion {
+    interpolate-size: allow-keywords;
+  }
+
+  .accordion details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.25s ease-out,
+      content-visibility 0.25s allow-discrete;
+  }
+
+  .accordion details[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion summary svg,
+  .accordion details::details-content {
+    transition: none;
+  }
+}
+
 .tip {
   margin-top: 1.25rem;
   padding: 0.8rem 0.9rem;
@@ -539,6 +610,17 @@
   margin-top: 0.75rem;
 }
 
+.share {
+  margin-top: 1rem;
+  display: grid;
+  justify-content: center;
+}
+
+.share > .action {
+  height: 2.75rem;
+  padding: 0 1.75rem;
+}
+
 .actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
@@ -593,6 +675,7 @@
 
 @media (hover: hover) {
   .action:hover,
+  .accordion summary:hover,
   .person:hover button,
   .detailsTop button:hover {
     background: var(--sky);
