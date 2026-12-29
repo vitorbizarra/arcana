@@ -81,7 +81,7 @@ export const RELATIONSHIP: PairReading[] = [
     projects: "Têm resistência para empreitadas longas. Distribuam o peso e façam pausas programadas, antes que a exaustão decida por vocês.",
     money: "Constância é o trunfo: metas modestas, cumpridas todo mês. Conversem sem julgamento sobre os impulsos de compra de cada um.",
     conflict: "O perigo é engolir incômodos até o rugido. Falem cedo e baixo. Se houver medo ou agressão, paciência não é a resposta: busquem ajuda.",
-    tip: "Cada um completa a frase: eu sinto segurança com você quando...",
+    tip: "Cada um completa a frase: eu sinto segurança com você quando…",
   },
   // O Eremita
   {
