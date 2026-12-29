@@ -339,5 +339,467 @@
       "top": 43.188,
       "size": 26.875
     }
+  ],
+  "eve": [
+    {
+      "name": "firework-1",
+      "motion": "burst",
+      "width": 540,
+      "height": 540,
+      "left": 24.167,
+      "top": 5,
+      "size": 22.5
+    },
+    {
+      "name": "firework-2",
+      "motion": "burst",
+      "width": 300,
+      "height": 300,
+      "left": 18.75,
+      "top": 29.375,
+      "size": 12.5
+    },
+    {
+      "name": "firework-3",
+      "motion": "burst",
+      "width": 330,
+      "height": 330,
+      "left": 39.375,
+      "top": 29.688,
+      "size": 13.75
+    },
+    {
+      "name": "firework-4",
+      "motion": "burst",
+      "width": 440,
+      "height": 440,
+      "left": 59.167,
+      "top": 5,
+      "size": 18.333
+    },
+    {
+      "name": "firework-5",
+      "motion": "burst",
+      "width": 380,
+      "height": 380,
+      "left": 80.833,
+      "top": 11.875,
+      "size": 15.833
+    },
+    {
+      "name": "firework-6",
+      "motion": "burst",
+      "width": 380,
+      "height": 380,
+      "left": 2.5,
+      "top": 8.75,
+      "size": 15.833
+    },
+    {
+      "name": "boat-1",
+      "motion": "drift",
+      "width": 216,
+      "height": 156,
+      "left": 23.833,
+      "top": 61.375,
+      "size": 9
+    },
+    {
+      "name": "boat-2",
+      "motion": "drift",
+      "width": 284,
+      "height": 205,
+      "left": 37.833,
+      "top": 64.875,
+      "size": 11.833
+    },
+    {
+      "name": "boat-3",
+      "motion": "drift",
+      "width": 203,
+      "height": 146,
+      "left": 60.792,
+      "top": 61.187,
+      "size": 8.458
+    },
+    {
+      "name": "boat-4",
+      "motion": "drift",
+      "width": 257,
+      "height": 185,
+      "left": 69.25,
+      "top": 67.625,
+      "size": 10.708
+    },
+    {
+      "name": "boat-5",
+      "motion": "drift",
+      "width": 243,
+      "height": 176,
+      "left": 14.125,
+      "top": 70.563,
+      "size": 10.125
+    }
+  ],
+  "dawn": [
+    {
+      "name": "rays",
+      "motion": "spin",
+      "width": 968,
+      "height": 968,
+      "left": 15.25,
+      "top": 6.625,
+      "size": 40.333
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 462,
+      "height": 462,
+      "left": 25.792,
+      "top": 22.438,
+      "size": 19.25
+    },
+    {
+      "name": "blink",
+      "motion": "blink",
+      "width": 267,
+      "height": 125,
+      "left": 29.875,
+      "top": 31.5,
+      "size": 11.125
+    },
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 595,
+      "height": 285,
+      "left": -3.667,
+      "top": 5.813,
+      "size": 24.792
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 645,
+      "height": 285,
+      "left": 51.583,
+      "top": 3.938,
+      "size": 26.875
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 620,
+      "height": 304,
+      "left": 77.917,
+      "top": 16.375,
+      "size": 25.833
+    },
+    {
+      "name": "mountains",
+      "motion": "plane",
+      "width": 2400,
+      "height": 1040,
+      "left": 0,
+      "top": 35,
+      "size": 100
+    },
+    {
+      "name": "land",
+      "motion": "plane",
+      "width": 2400,
+      "height": 1000,
+      "left": 0,
+      "top": 37.5,
+      "size": 100
+    },
+    {
+      "name": "flowers",
+      "motion": "plane",
+      "width": 2400,
+      "height": 510,
+      "left": 0,
+      "top": 68.125,
+      "size": 100
+    }
+  ],
+  "gates": [
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 595,
+      "height": 304,
+      "left": -4.083,
+      "top": 6.375,
+      "size": 24.792
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 645,
+      "height": 323,
+      "left": 50.75,
+      "top": 3.25,
+      "size": 26.875
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 620,
+      "height": 323,
+      "left": 78.75,
+      "top": 16.375,
+      "size": 25.833
+    },
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 176,
+      "height": 176,
+      "left": 31.75,
+      "top": 6.375,
+      "size": 7.333
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 108,
+      "height": 108,
+      "left": 22.75,
+      "top": 15.375,
+      "size": 4.5
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 108,
+      "height": 108,
+      "left": 43.583,
+      "top": 15.375,
+      "size": 4.5
+    }
+  ],
+  "hall": [
+    {
+      "name": "rays",
+      "motion": "spin",
+      "width": 438,
+      "height": 438,
+      "left": 26.292,
+      "top": 18.188,
+      "size": 18.25
+    },
+    {
+      "name": "face",
+      "motion": "still",
+      "width": 240,
+      "height": 240,
+      "left": 30.417,
+      "top": 24.375,
+      "size": 10
+    },
+    {
+      "name": "blink",
+      "motion": "blink",
+      "width": 129,
+      "height": 60,
+      "left": 32.75,
+      "top": 29.25,
+      "size": 5.375
+    },
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 80,
+      "height": 80,
+      "left": 26.875,
+      "top": 18.125,
+      "size": 3.333
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 80,
+      "height": 80,
+      "left": 40.625,
+      "top": 18.125,
+      "size": 3.333
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 68,
+      "height": 68,
+      "left": 34,
+      "top": 14.25,
+      "size": 2.833
+    }
+  ],
+  "peak": [
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 100,
+      "height": 100,
+      "left": 21.667,
+      "top": 8.75,
+      "size": 4.167
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 92,
+      "height": 92,
+      "left": 44.75,
+      "top": 7.75,
+      "size": 3.833
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 108,
+      "height": 108,
+      "left": 60.25,
+      "top": 12.875,
+      "size": 4.5
+    },
+    {
+      "name": "star-4",
+      "motion": "twinkle",
+      "width": 120,
+      "height": 120,
+      "left": 83.333,
+      "top": 6.25,
+      "size": 5
+    },
+    {
+      "name": "star-5",
+      "motion": "twinkle",
+      "width": 96,
+      "height": 96,
+      "left": 6.333,
+      "top": 17.625,
+      "size": 4
+    },
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 645,
+      "height": 323,
+      "left": 0.333,
+      "top": 42,
+      "size": 26.875
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 694,
+      "height": 342,
+      "left": 43.875,
+      "top": 42.563,
+      "size": 28.917
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 645,
+      "height": 323,
+      "left": 72,
+      "top": 40.125,
+      "size": 26.875
+    },
+    {
+      "name": "light",
+      "motion": "glow",
+      "width": 442,
+      "height": 442,
+      "left": 26.208,
+      "top": 6.5,
+      "size": 18.417
+    }
+  ],
+  "lost": [
+    {
+      "name": "star-1",
+      "motion": "twinkle",
+      "width": 96,
+      "height": 96,
+      "left": 21.333,
+      "top": 7.625,
+      "size": 4
+    },
+    {
+      "name": "star-2",
+      "motion": "twinkle",
+      "width": 104,
+      "height": 104,
+      "left": 45.75,
+      "top": 9.875,
+      "size": 4.333
+    },
+    {
+      "name": "star-3",
+      "motion": "twinkle",
+      "width": 116,
+      "height": 116,
+      "left": 59.25,
+      "top": 6.375,
+      "size": 4.833
+    },
+    {
+      "name": "star-4",
+      "motion": "twinkle",
+      "width": 100,
+      "height": 100,
+      "left": 76.25,
+      "top": 17.5,
+      "size": 4.167
+    },
+    {
+      "name": "star-5",
+      "motion": "twinkle",
+      "width": 116,
+      "height": 116,
+      "left": 90.5,
+      "top": 6.375,
+      "size": 4.833
+    },
+    {
+      "name": "star-6",
+      "motion": "twinkle",
+      "width": 108,
+      "height": 108,
+      "left": 6.083,
+      "top": 12.875,
+      "size": 4.5
+    },
+    {
+      "name": "cloud-1",
+      "motion": "drift",
+      "width": 595,
+      "height": 266,
+      "left": 54.25,
+      "top": 25.813,
+      "size": 24.792
+    },
+    {
+      "name": "cloud-2",
+      "motion": "drift",
+      "width": 570,
+      "height": 266,
+      "left": -4.375,
+      "top": 27.063,
+      "size": 23.75
+    },
+    {
+      "name": "cloud-3",
+      "motion": "drift",
+      "width": 570,
+      "height": 285,
+      "left": 79.792,
+      "top": 20.188,
+      "size": 23.75
+    }
   ]
 }

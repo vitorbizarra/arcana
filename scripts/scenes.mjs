@@ -4,7 +4,7 @@
  * Cada cenário vira uma imagem completa e também uma base com camadas soltas
  * (raios, nuvens, estrelas, roda, água), que o site anima.
  * A lua e as estrelas da noite são camadas à parte, em night.json.
- * Uso: npm run scenes [-- cenário] [--layers] | npm run scenes -- --night
+ * Uso: npm run scenes [-- cenário...] [--layers] | npm run scenes -- --night
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -185,7 +185,7 @@ function mountains(base, peaks, light, shadow, snow = true) {
 }
 
 /** Colina com contorno, tufos e riscos que seguem o relevo. */
-function hill(points, fill, tone, { ticks = 260, depth = 420, flowers = 0 } = {}) {
+function hill(points, fill, tone, { ticks = 260, depth = 420, flowers = 0, grass = true } = {}) {
   const top = smooth(points);
   const yAt = (x) => {
     for (let i = 0; i < points.length - 1; i++) {
@@ -199,7 +199,7 @@ function hill(points, fill, tone, { ticks = 260, depth = 420, flowers = 0 } = {}
   for (let i = 0; i < ticks; i++) {
     const x = rnd(0, W), y = yAt(x) + 16 + Math.pow(rnd(), 1.25) * depth, s = 0.7 + (y - yAt(x)) / depth;
     if (y > H + 20) continue;
-    if (rnd() < 0.42) for (const a of [-9, -3, 4, 10]) d += `M${pt(x + a * s * 0.5, y)}l${pt(a * s, -rnd(13, 24) * s)}`;
+    if (rnd() < 0.42 && grass) for (const a of [-9, -3, 4, 10]) d += `M${pt(x + a * s * 0.5, y)}l${pt(a * s, -rnd(13, 24) * s)}`;
     else { const l = rnd(24, 90) * s; t2 += `M${pt(x, y)}q${pt(l / 2, -rnd(3, 9))} ${pt(l, rnd(-3, 3))}`; }
   }
   for (let i = 0; i < flowers; i++) {
@@ -226,7 +226,7 @@ function road(pts, w0, w1) {
   return shape(d, C.yellow) + hatch(d, [Math.min(...L.map((p) => p[0])), pts[0][1], Math.max(...R.map((p) => p[0])), pts.at(-1)[1]], { gap: 17, angle: 4, color: C.ochre, sw: 4, broken: 0.5 }) + line(pebbles, 3);
 }
 
-function rose(x, y, r) {
+function rose(x, y, r, fill = C.red) {
   let out = "";
   for (const a of [rnd(0, 2), rnd(2.2, 4), rnd(4.3, 6)]) {
     const [tx, ty] = polar(x, y, r * 2, a), [ax, ay] = polar(x, y, r * 1.5, a - 0.42), [bx, by] = polar(x, y, r * 1.5, a + 0.42);
@@ -234,7 +234,7 @@ function rose(x, y, r) {
   }
   const start = rnd(0, TAU), petals = [];
   for (let i = 0; i < 5; i++) petals.push([...polar(x, y, r * 0.58, start + (i / 5) * TAU), r * 0.52]);
-  out += blob(petals, C.red, 3.6);
+  out += blob(petals, fill, 3.6);
   let d = "";
   for (let i = 0; i < 5; i++) {
     const a = start + (i / 5) * TAU + 0.5;
@@ -454,6 +454,152 @@ function moonWheel(cx, cy, R) {
   };
 }
 
+/** Fogo de artifício: riscos afilados que terminam em contas. */
+function firework(x, y, r, rays, streak, bead) {
+  let out = "";
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * TAU + 0.1, reach = r * (i % 2 ? 0.72 : 0.94), root = r * 0.2;
+    out += shape(poly([polar(x, y, root, a - 0.09), polar(x, y, reach * 0.86, a - 0.035), polar(x, y, reach * 0.86, a + 0.035), polar(x, y, root, a + 0.09)]), streak, 1.4);
+    const [bx, by] = polar(x, y, reach, a);
+    out += `<circle cx="${n(bx)}" cy="${n(by)}" r="${n(r * 0.05 + 2)}" fill="${i % 2 ? streak : bead}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  }
+  return out + star(x, y, r * 0.15, 6, bead);
+}
+
+const movingFirework = (name, x, y, r, ...rest) => moving(name, "burst", square(x, y, r + 20), firework(x, y, r, ...rest));
+
+/** Barquinho de oferenda, com flores brancas e uma vela acesa. */
+function movingBoat(name, x, y, s) {
+  const P = (a, b) => pt(x + a * s, y + b * s);
+  const hull = `M${P(-105, -26)}Q${P(0, 8)} ${P(105, -26)}Q${P(78, 34)} ${P(40, 38)}L${P(-40, 38)}Q${P(-78, 34)} ${P(-105, -26)}Z`;
+  const flowers = [-62, -34, 32, 60].map((a) => rose(x + a * s, y - 26 * s, 17 * s, C.white)).join("");
+  const candle = shape(`M${P(-9, -4)}V${n(y - 66 * s)}h${n(18 * s)}V${n(y - 4 * s)}Z`, C.white, 3.5)
+    + `<circle cx="${n(x)}" cy="${n(y - 88 * s)}" r="${n(34 * s)}" fill="#f7e27a" opacity="0.35"/>`
+    + shape(`M${P(0, -114)}Q${P(16, -84)} ${P(0, -68)}Q${P(-16, -84)} ${P(0, -114)}Z`, C.yellow, 3.5);
+  const svg = candle + flowers + shape(hull, C.sky, 5) + line(`M${P(-92, -6)}Q${P(0, 24)} ${P(92, -6)}`, 3.2)
+    + line(`M${P(-120, 42)}q${pt(30 * s, -9 * s)} ${pt(60 * s, 0)}t${pt(60 * s, 0)}t${pt(60 * s, 0)}t${pt(60 * s, 0)}`, 5, C.white);
+  return moving(name, "drift", [x - 135 * s, y - 135 * s, 270 * s, 195 * s], svg);
+}
+
+function palm(x, base, s) {
+  const P = (a, b) => pt(x + a * s, base + b * s);
+  const trunk = `M${P(-26, 10)}Q${P(-34, -210)} ${P(34, -400)}L${P(58, -392)}Q${P(4, -200)} ${P(26, 10)}Z`;
+  let rings = "";
+  for (let i = 1; i < 12; i++) { const t = i / 12; rings += `M${P(-28 + 66 * t * t, -400 * t)}q${pt(18 * s, 9 * s)} ${pt(42 * s, 2 * s)}`; }
+  let out = shape(trunk, C.ochre, 5.5) + line(rings, 3);
+  const [hx, hy] = [x + 46 * s, base - 398 * s];
+  for (const [dx, dy, sag] of [[-250, 40, 150], [-200, -90, 130], [-80, -170, 90], [90, -165, 90], [215, -80, 130], [250, 50, 150], [-130, 130, 90], [140, 140, 90]]) {
+    const [tx, ty] = [hx + dx * s, hy + dy * s], [mx, my] = [hx + dx * 0.5 * s, hy + (dy * 0.5 - sag) * s];
+    out += shape(`M${pt(hx, hy)}Q${pt(mx, my - 22 * s)} ${pt(tx, ty)}Q${pt(mx, my + 62 * s)} ${pt(hx, hy)}Z`, dx < 0 ? C.green : C.dark, 4.5);
+    let cuts = `M${pt(hx, hy)}Q${pt(mx, my + 14 * s)} ${pt(tx, ty)}`;
+    for (let i = 2; i < 9; i++) {
+      const t = i / 9, q = (a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c;
+      cuts += `M${pt(q(hx, mx, tx), q(hy, my + 14 * s, ty))}l${pt(Math.sign(dx) * 7 * s, 22 * s)}`;
+    }
+    out += line(cuts, 2.6);
+  }
+  return out + [[-14, 14], [16, 18], [0, 34]].map(([a, b]) => `<circle cx="${n(hx + a * s)}" cy="${n(hy + b * s)}" r="${n(17 * s)}" fill="${C.ochre}" stroke="${C.ink}" stroke-width="4"/>`).join("");
+}
+
+function sunflower(x, y, r) {
+  const lean = rnd(-18, 18);
+  let out = line(`M${pt(x, y)}Q${pt(x + lean, y + r * 3)} ${pt(x + lean, H + 40)}`, 15) + line(`M${pt(x, y)}Q${pt(x + lean, y + r * 3)} ${pt(x + lean, H + 40)}`, 8, C.dark);
+  for (const s of [-1, 1]) {
+    const ly = y + r * (s > 0 ? 2 : 2.6), lx = x + lean * 0.7;
+    out += shape(`M${pt(lx, ly)}Q${pt(lx + s * r * 0.7, ly - r)} ${pt(lx + s * r * 1.6, ly - r * 0.5)}Q${pt(lx + s * r, ly + r * 0.35)} ${pt(lx, ly)}Z`, C.dark, 4) + line(`M${pt(lx, ly)}L${pt(lx + s * r * 1.2, ly - r * 0.4)}`, 2.4);
+  }
+  for (const [count, reach, fill] of [[16, 1, C.gold], [14, 0.86, C.yellow]]) for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + (fill === C.gold ? 0.2 : 0);
+    out += shape(`M${pt(...polar(x, y, r * 0.35, a - 0.3))}Q${pt(...polar(x, y, r * 0.8, a - 0.26))} ${pt(...polar(x, y, r * reach, a))}Q${pt(...polar(x, y, r * 0.8, a + 0.26))} ${pt(...polar(x, y, r * 0.35, a + 0.3))}Z`, fill, 3.4);
+  }
+  out += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.42)}" fill="#6d4526" stroke="${C.ink}" stroke-width="4.5"/>`;
+  let seeds = "";
+  for (let i = 1; i < 22; i++) seeds += `M${pt(...polar(x, y, Math.sqrt(i / 22) * r * 0.36, i * 2.399))}l3 3`;
+  return out + line(seeds, 4);
+}
+
+function cottage(x, base, s) {
+  const P = (a, b) => pt(x + a * s, base + b * s);
+  const wall = `M${P(-70, 12)}V${n(base - 70 * s)}H${n(x + 70 * s)}V${n(base + 12 * s)}Z`;
+  return shape(`M${P(34, -100)}v${n(-62 * s)}h${n(24 * s)}v${n(70 * s)}Z`, C.paper, 4.5) + shape(wall, C.paper, 5)
+    + shape(`M${P(-92, -64)}L${P(-52, -136)}L${P(52, -136)}L${P(92, -64)}Z`, C.red, 5) + hatch(`M${P(-92, -64)}L${P(-52, -136)}L${P(52, -136)}L${P(92, -64)}Z`, [x - 92 * s, base - 136 * s, x + 92 * s, base - 64 * s], { gap: 13, angle: 78 })
+    + shape(`M${P(-14, 12)}v${n(-54 * s)}h${n(28 * s)}v${n(54 * s)}Z`, C.wine, 4) + [-52, 30].map((a) => shape(`M${P(a, -42)}h${n(22 * s)}v${n(24 * s)}h${n(-22 * s)}Z`, C.yellow, 3.6)).join("");
+}
+
+/** Portal de pedra. O desenho visto por dentro recebe o centro e a base do vão. */
+function gate(x, base, w, h, view) {
+  const id = `c${ids++}`, r = w / 2, t = w * 0.17 + 14, top = base - h + r;
+  const arch = (e) => `M${pt(x - r - e, base)}V${n(top)}A${n(r + e)} ${n(r + e)} 0 0 1 ${pt(x + r + e, top)}V${n(base)}Z`;
+  let joints = "";
+  for (let i = 0; i <= 10; i++) { const a = Math.PI + (i / 10) * Math.PI; joints += `M${pt(...polar(x, top, r, a))}L${pt(...polar(x, top, r + t, a))}`; }
+  for (let y = top + 62; y < base - 20; y += 62) for (const s of [-1, 1]) joints += `M${pt(x + s * r, y)}h${n(s * t)}`;
+  return shape(arch(t), C.paper, 6.5) + hatch(`M${pt(x + r, top)}h${n(t)}V${n(base)}h${n(-t)}Z`, [x + r, top, x + r + t, base], { gap: 12, angle: 40 }) + line(joints, 3.4)
+    + `<clipPath id="${id}"><path d="${arch(0)}"/></clipPath><g clip-path="url(#${id})">${view(x, base)}</g>` + shape(arch(0), "none", 6);
+}
+
+/** Cortina com pregas no alto do salão. */
+function valance() {
+  let out = "";
+  const count = 8, w = (W + 80) / count;
+  for (let i = 0; i < count; i++) {
+    const x = -40 + i * w, d = `M${pt(x, -40)}V120Q${pt(x + w / 2, 290)} ${pt(x + w, 120)}V-40Z`;
+    out += shape(d, C.red, 6.5);
+    let folds = "";
+    for (let k = 1; k < 5; k++) folds += `M${pt(x + 10, 120 - k * 40)}Q${pt(x + w / 2, 290 - k * 52)} ${pt(x + w - 10, 120 - k * 40)}`;
+    out += line(folds, 4, C.wine) + line(`M${pt(x, 120)}Q${pt(x + w / 2, 290)} ${pt(x + w, 120)}`, 20) + line(`M${pt(x, 120)}Q${pt(x + w / 2, 290)} ${pt(x + w, 120)}`, 11, C.yellow);
+  }
+  for (let i = 0; i <= count; i++) {
+    const x = -40 + i * w;
+    out += shape(`M${pt(x - 20, 110)}h40l12 110h-64Z`, C.yellow, 5) + line(`M${pt(x - 12, 150)}v66M${pt(x, 150)}v68M${pt(x + 12, 150)}v66`, 3) + `<circle cx="${n(x)}" cy="112" r="22" fill="${C.gold}" stroke="${C.ink}" stroke-width="5"/>`;
+  }
+  return out;
+}
+
+function pine(x, base, s) {
+  let out = shape(`M${pt(x - 10 * s, base)}v${n(-40 * s)}h${n(20 * s)}v${n(40 * s)}Z`, C.ochre, 4);
+  for (let i = 0; i < 4; i++) {
+    const y = base - (26 + i * 48) * s, w = (78 - i * 15) * s, h = 84 * s;
+    const d = `M${pt(x, y - h)}L${pt(x + w, y)}Q${pt(x + w * 0.5, y - 12 * s)} ${pt(x, y + 4 * s)}Q${pt(x - w * 0.5, y - 12 * s)} ${pt(x - w, y)}Z`;
+    out += shape(d, C.dark, 4.5) + hatch(d, [x, y - h, x + w, y], { gap: 10, angle: 64 });
+    out += shape(`M${pt(x, y - h)}L${pt(x - w * 0.62, y - h * 0.38)}Q${pt(x - w * 0.3, y - h * 0.5)} ${pt(x - w * 0.1, y - h * 0.34)}Q${pt(x + w * 0.1, y - h * 0.56)} ${pt(x + w * 0.32, y - h * 0.68)}Z`, C.white, 3);
+  }
+  return out;
+}
+
+/** Lanterna no alto do pico: a estrela de dentro brilha. */
+function lantern(x, base, s) {
+  const P = (a, b) => pt(x + a * s, base + b * s);
+  const cy = base - 150 * s;
+  const post = shape(`M${P(-8, 20)}V${n(base - 60 * s)}h${n(16 * s)}V${n(base + 20 * s)}Z`, C.ochre, 4.5);
+  const frame = post + line(`M${P(-24, -232)}a${n(24 * s)} ${n(24 * s)} 0 0 1 ${pt(48 * s, 0)}`, 6)
+    + shape(`M${P(-62, -200)}L${P(0, -246)}L${P(62, -200)}Z`, C.wine, 5.5) + shape(`M${P(-50, -200)}L${P(-60, -84)}H${n(x + 60 * s)}L${P(50, -200)}Z`, "#29406b", 5.5)
+    + shape(`M${P(-68, -84)}H${n(x + 68 * s)}V${n(base - 60 * s)}H${n(x - 68 * s)}Z`, C.wine, 5.5);
+  let glow = "";
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; glow += `M${pt(...polar(x, cy, 92 * s, a))}L${pt(...polar(x, cy, (i % 2 ? 130 : 158) * s, a))}`; }
+  const light = line(glow, 11) + line(glow, 6, C.yellow) + star(x, cy + 6 * s, 46 * s, 6);
+  return { full: frame + light, base: frame, layers: [{ name: "light", motion: "glow", box: square(x, cy, 170 * s), svg: light }] };
+}
+
+function watchtower(x, base, s) {
+  const w = 74 * s, h = 400 * s, top = base - h;
+  const body = `M${pt(x - w * 1.08, base)}L${pt(x - w * 0.9, top)}H${n(x + w * 0.9)}L${pt(x + w * 1.08, base)}Z`;
+  let out = shape(body, C.grey, 6) + hatch(`M${pt(x + w * 0.2, top)}H${n(x + w * 0.9)}L${pt(x + w * 1.08, base)}H${n(x + w * 0.2)}Z`, [x, top, x + w * 1.1, base], { gap: 12, angle: 40 });
+  let crown = `M${pt(x - w * 1.2, top + 30 * s)}V${n(top - 60 * s)}`;
+  for (let i = 0; i < 3; i++) crown += `h${n(w * 0.48)}v${n(34 * s)}h${n(w * 0.48)}v${n(-34 * s)}`;
+  crown = crown.replace(/h[^h]*$/, "") + `V${n(top + 30 * s)}Z`;
+  out += shape(crown, C.grey, 6);
+  let bricks = "";
+  for (let i = 0; i < 26; i++) bricks += `M${pt(x + rnd(-0.85, 0.5) * w, rnd(top + 50, base - 30))}h${n(rnd(16, 34))}`;
+  const windowAt = (y) => shape(`M${pt(x - 13 * s, y)}v${n(-34 * s)}a${n(13 * s)} ${n(13 * s)} 0 0 1 ${n(26 * s)} 0v${n(34 * s)}Z`, C.yellow, 4.5);
+  return out + line(bricks, 3) + windowAt(top + 120 * s) + windowAt(top + 250 * s);
+}
+
+function pond(cx, cy, rx, ry) {
+  const d = `M${pt(cx - rx, cy)}C${pt(cx - rx, cy - ry * 1.3)} ${pt(cx + rx, cy - ry * 1.3)} ${pt(cx + rx, cy)}C${pt(cx + rx, cy + ry * 1.3)} ${pt(cx - rx, cy + ry * 1.3)} ${pt(cx - rx, cy)}Z`;
+  const box = [cx - rx, cy - ry, cx + rx, cy + ry];
+  return shape(d, "#6f9cba", 6.5) + hatch(d, box, { gap: 26, angle: 1, sw: 6, color: C.white, broken: 0.72 }) + hatch(d, box, { gap: 20, angle: -1, sw: 3, broken: 0.6 });
+}
+
 const scenes = {
   road: () => {
     seed = 11;
@@ -521,6 +667,126 @@ const scenes = {
       moonWheel(CX, 470, 330),
       movingCloud("cloud-5", CX - 330, 800, 520, 200), movingCloud("cloud-6", CX + 340, 815, 540, 210), movingCloud("cloud-7", CX, 880, 520, 180),
       hill([[-40, 1420], [350, 1380], [700, 1490], [1100, 1560], [1600, 1500], [2050, 1390], [2440, 1420]], C.dark, C.green, { ticks: 190, depth: 220, flowers: 12 }),
+    ];
+  },
+  eve: () => {
+    seed = 61;
+    const night = "#29406b";
+    return [
+      sky(night, "#3a5585"),
+      ...[[90, 130, 18], [330, 330, 14], [560, 90, 16], [1180, 130, 18], [1330, 420, 14], [1500, 110, 20], [1720, 480, 16], [2010, 90, 18], [2300, 420, 16], [150, 560, 16], [1120, 640, 14], [2140, 620, 14]].map(([x, y, r]) => nightStar(x, y, r, 0)),
+      movingFirework("firework-1", CX, 350, 250, 20, C.yellow, C.red),
+      movingFirework("firework-2", CX - 250, 620, 130, 14, C.white, C.orange),
+      movingFirework("firework-3", CX + 260, 640, 145, 14, C.gold, "#ee9db0"),
+      movingFirework("firework-4", 1640, 300, 200, 18, "#ee9db0", C.white),
+      movingFirework("firework-5", 2130, 380, 170, 16, C.sky, C.yellow),
+      movingFirework("firework-6", 250, 330, 170, 16, C.orange, C.yellow),
+      mountains(930, [[60, 760, 260], [2330, 720, 330], [1950, 800, 230]], "#5d6f94", "#3d4d74", false),
+      water(920, 1660, "#4a83a3"),
+      ...[["boat-1", CX - 170, 1090, 0.8], ["boat-2", CX + 200, 1180, 1.05], ["boat-3", 1560, 1080, 0.75], ["boat-4", 1790, 1210, 0.95], ["boat-5", 460, 1250, 0.9]].map((args) => movingBoat(...args)),
+      hill([[-40, 1380], [350, 1350], [800, 1430], [1250, 1400], [1750, 1350], [2440, 1290]], C.yellow, C.ochre, { ticks: 260, depth: 260, grass: false }),
+      palm(2060, 1400, 1.25), palm(2260, 1440, 1), palm(60, 1430, 1.05),
+      ...[[470, 1490, 32], [600, 1540, 38], [760, 1510, 30], [930, 1560, 36], [1090, 1500, 30], [1400, 1510, 34], [1580, 1550, 36], [1820, 1500, 30]].map(([x, y, r], i) => rose(x, y, r, i % 3 ? C.white : "#ee9db0")),
+    ];
+  },
+  dawn: () => {
+    seed = 83;
+    return [
+      sky("#efb29c", "#f8d3bf"),
+      movingSun(CX, 590, 215, 470, { rays: 32 }),
+      movingCloud("cloud-1", 210, 250, 480, 150, C.white), movingCloud("cloud-2", 1560, 220, 520, 150, C.white), movingCloud("cloud-3", 2180, 430, 500, 160, C.white),
+      birds([[1400, 460, 1], [1500, 410, 0.8], [1330, 390, 0.6], [330, 500, 0.8]]),
+      plane("mountains", 560, mountains(960, [[140, 700, 320], [1720, 700, 340], [2230, 650, 360], [1370, 780, 240]], "#c9a5b4", "#94708c")),
+      plane("land", 600,
+        hill([[-40, 830], [400, 790], [CX, 650], [1280, 800], [1800, 850], [2440, 800]], C.green, "#a9b65c", { ticks: 260, depth: 300 }),
+        cottage(1230, 812, 1),
+        hill([[-40, 1010], [500, 960], [1050, 1040], [1650, 980], [2440, 1050]], C.dark, C.green, { ticks: 230, depth: 200 }),
+        hill([[-40, 1180], [600, 1140], [1200, 1190], [1800, 1130], [2440, 1190]], C.gold, C.yellow, { ticks: 330, depth: 420 })),
+      plane("flowers", 1090, ...Array.from({ length: 34 }, (_, i) => {
+        const row = i < 15 ? 0 : 1;
+        const x = row ? (i - 15) * 132 - 20 + rnd(-24, 24) : i * 172 + 20 + rnd(-40, 40);
+        return sunflower(x, (row ? 1430 : 1260) + rnd(-40, 40), row ? rnd(58, 74) : rnd(36, 46));
+      })),
+    ];
+  },
+  gates: () => {
+    seed = 97;
+    const base = 960;
+    return [
+      sky("#b49cbd", "#c9b6cf"),
+      movingCloud("cloud-1", 200, 270, 480, 160), movingCloud("cloud-2", 1540, 230, 520, 170), movingCloud("cloud-3", 2200, 440, 500, 170),
+      movingStar("star-1", CX, 190, 74), movingStar("star-2", CX - 250, 300, 40, 8, C.white), movingStar("star-3", CX + 250, 300, 40, 8, C.white),
+      mountains(1000, [[110, 760, 300], [1500, 720, 330], [2260, 700, 350], [1880, 790, 260]], "#cdb9c6", "#8b7391"),
+      hill([[-40, 940], [400, 900], [CX, 935], [1300, 900], [1900, 945], [2440, 900]], C.green, "#a9b65c", { ticks: 270, depth: 230 }),
+      gate(CX - 250, base, 200, 430, (x, y) => `<rect x="${x - 120}" y="${y - 500}" width="240" height="520" fill="#29406b"/>` + nightStar(x - 45, y - 300, 16, 0) + nightStar(x + 45, y - 190, 13, 0) + nightStar(x - 30, y - 130, 11, 0) + crescent(x + 5, y - 340, 44)),
+      gate(CX, base, 224, 520, (x, y) => `<rect x="${x - 130}" y="${y - 600}" width="260" height="620" fill="${C.sky}"/>` + sun(x, y - 370, 42, 88, { rays: 16, face: false, wavy: false }) + mountains(y, [[x + 20, y - 200, 130]], C.sky, C.deep)),
+      gate(CX + 250, base, 200, 430, (x, y) => `<rect x="${x - 120}" y="${y - 500}" width="240" height="520" fill="#efb29c"/>` + star(x, y - 330, 50) + birds([[x - 40, y - 210, 0.5], [x + 35, y - 180, 0.4]])),
+      hill([[-40, 1180], [480, 1150], [CX, 1190], [1350, 1140], [1900, 1190], [2440, 1140]], C.dark, C.green, { ticks: 320, depth: 420, flowers: 24 }),
+      road([[CX - 250, base], [CX - 265, 1030], [CX - 190, 1120], [CX - 70, 1210], [CX - 10, 1300]], 60, 100),
+      road([[CX + 250, base], [CX + 265, 1030], [CX + 190, 1120], [CX + 70, 1210], [CX + 10, 1300]], 60, 100),
+      road([[CX, base], [CX - 12, 1080], [CX + 10, 1200], [CX - 10, 1340], [CX, 1640]], 64, 240),
+      garland([[-20, 1540], [240, 1570], [440, 1530], [540, 1640]], 62), garland([[1200, 1640], [1480, 1540], [1900, 1580], [2420, 1500]], 62),
+    ];
+  },
+  hall: () => {
+    seed = 103;
+    const floor = 1080, tiles = [];
+    // Piso em perspectiva, com o ponto de fuga atrás da janela.
+    const rows = [0, 34, 78, 136, 212, 312, 446, 620].map((y) => floor + y);
+    const at = (i, y) => CX + i * 150 * (0.55 + (y - floor) / 330);
+    for (let r = 0; r < rows.length - 1; r++) for (let i = -20; i < 20; i++) {
+      const [a, b] = [rows[r], rows[r + 1]];
+      tiles.push(shape(poly([[at(i, a), a], [at(i + 1, a), a], [at(i + 1, b), b], [at(i, b), b]]), (i + r) % 2 ? C.paper : "#35303a", 3.5));
+    }
+    const bricks = [];
+    for (let y = 60, r = 0; y < floor; y += 92, r++) for (let x = (r % 2) * 110 - 60; x < W; x += 220) {
+      if (rnd() < 0.36) bricks.push(`M${pt(x, y)}h${n(rnd(90, 180))}M${pt(x, y)}v${n(rnd(40, 80))}`);
+    }
+    return [
+      `<rect x="-40" y="-40" width="${W + 80}" height="${H + 80}" fill="#d9b778"/>` + line(bricks.join(""), 3, C.ochre),
+      shape(`M-40 ${floor - 46}H${W + 40}V${floor}H-40Z`, C.wine, 6),
+      ...tiles,
+      gate(CX, floor - 60, 470, 800, (x, y) => `<rect x="${x - 260}" y="${y - 900}" width="520" height="920" fill="#5f9fb6"/>` + cloud(x - 130, y - 200, 330, 120) + cloud(x + 150, y - 130, 320, 120)),
+      movingSun(CX, 510, 104, 205, { rays: 24 }),
+      movingStar("star-1", CX - 165, 330, 26, 8, C.white), movingStar("star-2", CX + 165, 330, 26, 8, C.white), movingStar("star-3", CX, 262, 20, 8, C.white),
+      ...[1500, 2020].flatMap((x, i) => [
+        gate(x, floor - 60, 270, 620, (cx, y) => `<rect x="${cx - 160}" y="${y - 700}" width="320" height="720" fill="${i ? "#29406b" : "#efb29c"}"/>` + (i ? crescent(cx, y - 420, 70) + nightStar(cx - 70, y - 250, 20, 0) + nightStar(cx + 60, y - 180, 16, 0) : tree(cx, y + 10, 0.55))),
+      ]),
+      pillar(CX - 350, 330, floor + 40, 104, "#2a2528", C.grey), pillar(CX + 350, 330, floor + 40, 104, C.paper, C.ink),
+      pillar(1760, 330, floor + 40, 104, "#2a2528", C.grey), pillar(2290, 330, floor + 40, 104, C.paper, C.ink), pillar(110, 330, floor + 40, 104, C.paper, C.ink),
+      valance(),
+    ];
+  },
+  peak: () => {
+    seed = 113;
+    return [
+      sky("#8fa3a8", "#a9babd"),
+      movingStar("star-1", CX - 280, 190, 36, 8, C.white), movingStar("star-2", CX + 270, 170, 32, 8, C.white), movingStar("star-3", 1500, 260, 40, 8, C.white), movingStar("star-4", 2060, 160, 46, 8, C.white), movingStar("star-5", 200, 330, 34, 8, C.white),
+      mountains(1240, [[170, 620, 420], [1540, 560, 480], [2200, 480, 520]], "#a9b3b8", "#6c7b84"),
+      mountains(1330, [[CX, 520, 600]], C.grey, "#77706f"),
+      movingCloud("cloud-1", 330, 850, 520, 170), movingCloud("cloud-2", 1400, 870, 560, 180), movingCloud("cloud-3", 2050, 820, 520, 170),
+      { ...lantern(CX, 520, 1.3) },
+      hill([[-40, 1240], [420, 1190], [CX, 1270], [1350, 1200], [1950, 1260], [2440, 1190]], C.white, C.grey, { ticks: 200, depth: 260, grass: false }),
+      ...[[90, 1330, 1], [260, 1290, 0.8], [420, 1370, 1.1], [1290, 1350, 1.1], [1480, 1300, 0.85], [1640, 1390, 1.2], [1900, 1330, 0.95], [2100, 1390, 1.15], [2320, 1320, 1]].map(([x, y, s]) => pine(x, y, s)),
+      hill([[-40, 1430], [500, 1390], [CX, 1450], [1500, 1400], [2440, 1450]], C.white, C.grey, { ticks: 160, depth: 200, grass: false }),
+      road([[CX - 20, 1262], [CX + 60, 1300], [CX - 50, 1370], [CX + 40, 1470], [CX - 30, 1640]], 14, 150),
+      ...[[560, 1560, 1.5], [1180, 1580, 1.6], [2230, 1580, 1.6], [120, 1590, 1.6]].map(([x, y, s]) => pine(x, y, s)),
+    ];
+  },
+  lost: () => {
+    seed = 127;
+    return [
+      sky("#3f6189", "#54779f"),
+      ...[["star-1", CX - 290, 170, 34], ["star-2", CX + 300, 210, 38], ["star-3", 1480, 160, 44], ["star-4", 1880, 330, 36], ["star-5", 2230, 160, 44], ["star-6", 200, 260, 40]].map(([name, x, y, r]) => movingStar(name, x, y, r, 8, C.white)),
+      moonProfile(CX, 390, 190),
+      movingCloud("cloud-1", 1600, 560, 480, 140, "#b9c4d3", "#7f90a8"), movingCloud("cloud-2", 180, 580, 460, 140, "#b9c4d3", "#7f90a8"), movingCloud("cloud-3", 2200, 480, 460, 150, "#b9c4d3", "#7f90a8"),
+      mountains(1010, [[130, 790, 300], [CX, 780, 260], [1560, 740, 330], [2180, 700, 370]], "#7f9ab5", "#4c6a8c", false),
+      hill([[-40, 950], [400, 910], [CX, 960], [1300, 905], [1900, 950], [2440, 900]], "#6f8a5a", "#87a06d", { ticks: 280, depth: 230 }),
+      watchtower(CX - 285, 1080, 1), watchtower(CX + 285, 1080, 1),
+      hill([[-40, 1130], [500, 1090], [1000, 1140], [1600, 1080], [2440, 1150]], "#466045", "#6f8a5a", { ticks: 330, depth: 420 }),
+      road([[CX + 10, 962], [CX - 40, 1020], [CX + 50, 1100], [CX - 50, 1210], [CX + 40, 1340]], 10, 110),
+      hill([[-40, 1400], [400, 1350], [CX, 1300], [1300, 1360], [1900, 1330], [2440, 1390]], C.dark, "#6f8a5a", { ticks: 200, depth: 260 }),
+      pond(CX, 1480, 420, 100),
     ];
   },
 };
@@ -624,7 +890,7 @@ async function saveWater(file) {
 const args = process.argv.slice(2);
 const layersOnly = args.includes("--layers");
 const nightOnly = args.includes("--night");
-const only = args.find((arg) => !arg.startsWith("--"));
+const only = args.filter((arg) => !arg.startsWith("--"));
 const manifestFile = "src/scenes/layers.json";
 const manifest = JSON.parse(await readFile(manifestFile, "utf8").catch(() => "{}"));
 
@@ -644,7 +910,7 @@ if (nightOnly) process.exit(0);
 
 await saveWater("public/scenes/water.webp");
 await Promise.all(
-  Object.entries(scenes).filter(([name]) => !only || only === name).map(async ([name, draw]) => {
+  Object.entries(scenes).filter(([name]) => !only.length || only.includes(name)).map(async ([name, draw]) => {
     const items = draw().map((item) => (typeof item === "string" ? { full: item, base: item, layers: [] } : item));
     const layers = items.flatMap((item) => item.layers);
     manifest[name] = layers.map(({ name: layer, motion, box }) => ({ name: layer, motion, ...placed(box) }));
