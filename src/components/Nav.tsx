@@ -6,10 +6,11 @@ import styles from "./Nav.module.css";
 
 const PAGES = [
   { href: "/", label: "Início" },
-  { href: "/arcano-pessoal", label: "Arcano pessoal" },
-  { href: "/arcano-anual", label: "Arcano anual" },
-  { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento" },
+  { href: "/arcano-pessoal", label: "Arcano pessoal", short: "Pessoal" },
+  { href: "/arcano-anual", label: "Arcano anual", short: "Anual" },
+  { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento", short: "Relacionamento" },
   { href: "/carta-do-dia", label: "Carta do dia" },
+  { href: "/tiragem", label: "Três cartas" },
   { href: "/arcanos", label: "As cartas" },
 ] as const;
 
@@ -20,14 +21,21 @@ export function Nav({ current }: { current?: PageHref }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
-  const links = PAGES.map(({ href, label }) => (
+  const links = PAGES.map(({ href, label, ...page }) => (
     <Link
       key={href}
       href={href}
       transitionTypes={href === "/" ? ["home"] : undefined}
       aria-current={href === current ? "page" : undefined}
     >
-      {label}
+      {"short" in page ? (
+        <>
+          <span className={styles.long}>{label}</span>
+          <span className={styles.short}>{page.short}</span>
+        </>
+      ) : (
+        label
+      )}
     </Link>
   ));
 

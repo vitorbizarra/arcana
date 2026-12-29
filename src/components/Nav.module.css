@@ -48,6 +48,10 @@
   display: none;
 }
 
+.short {
+  display: none;
+}
+
 .drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -145,6 +149,17 @@
     padding: 0 clamp(0.6rem, 2.4vw - 0.85rem, 2rem);
     font: 1.15rem/1.2 var(--display);
     border-left: 2px solid var(--ink);
+  }
+}
+
+/* Nas telas de computador mais estreitas, as abas usam rótulos curtos. */
+@media (min-width: 960px) and (max-width: 1239.98px) {
+  .tabs .long {
+    display: none;
+  }
+
+  .tabs .short {
+    display: inline;
   }
 }
 

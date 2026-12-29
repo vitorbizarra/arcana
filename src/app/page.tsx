@@ -97,6 +97,7 @@ export default function Home() {
         </div>
         <p className={styles.more}>
           <Link href="/carta-do-dia">Carta do dia</Link>
+          <Link href="/tiragem">Três cartas</Link>
           <Link href="/arcanos">As 22 cartas</Link>
         </p>
       </Hero>

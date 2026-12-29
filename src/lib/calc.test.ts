@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
+import { DRAW } from "./readings/draw.ts";
 import { SYMBOLS } from "./symbols.ts";
 import { meeting, themeOf } from "./together.ts";
 import { DAILY } from "./readings/daily.ts";
@@ -67,7 +68,7 @@ test("rejeita datas inexistentes", () => {
 });
 
 test("todo arcano tem leitura completa", () => {
-  for (const readings of [PERSONAL, ANNUAL, RELATIONSHIP, DAILY]) {
+  for (const readings of [PERSONAL, ANNUAL, RELATIONSHIP, DAILY, DRAW]) {
     assert.equal(readings.length, ARCANA.length);
     for (const reading of readings) assert.ok(Object.values(reading).every(Boolean));
   }

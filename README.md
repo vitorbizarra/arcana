@@ -78,7 +78,7 @@ Then open [localhost:3000](http://localhost:3000).
 
 | Path | Contents |
 | :-- | :-- |
-| [`src/app`](src/app) | The three calculators, the card of the day, the home page and a page for each card |
+| [`src/app`](src/app) | The three calculators, the card of the day, the three-card draw, the home page and a page for each card |
 | [`src/lib/calc.ts`](src/lib/calc.ts) | Digit sums and birthday-to-birthday cycles |
 | [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names, keywords and opening texts for the 22 arcana |
 | [`src/lib/readings`](src/lib/readings) | Longer readings: love, work, money, well-being and a suggestion |
