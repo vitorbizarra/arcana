@@ -24,6 +24,49 @@
   height: auto;
 }
 
+/* Luz da hora sobre a arte: multiplicar escurece as cores e mantém o nanquim. */
+.light {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  display: none;
+}
+
+.night {
+  display: none;
+}
+
+:global(html[data-hour="dawn"]) .light {
+  display: block;
+  background: linear-gradient(#f3c6d8, #ffd9b0 55%, #ffeccd);
+}
+
+:global(html[data-hour="dusk"]) .light {
+  display: block;
+  background: linear-gradient(#f0936b, #ffc078 50%, #d79a8c);
+}
+
+:global(html[data-hour="night"]) .light {
+  display: block;
+  background: linear-gradient(#33438f, #5a69b0 60%, #46518f);
+}
+
+:global(html[data-hour="night"]) .night {
+  display: block;
+}
+
+:global(html[data-hour="night"]) .stage[data-scene="road"] .layer:is([data-motion="spin"], [data-motion="still"]) {
+  display: none;
+}
+
+.night[data-night="night-stars-1"] {
+  animation: glimmer 3.4s steps(6) infinite alternate;
+}
+
+.night[data-night="night-stars-2"] {
+  animation: glimmer 4.6s -2s steps(6) infinite alternate;
+}
+
 /* steps() dá o ritmo de poucos quadros por segundo da animação manual. */
 .layer[data-motion="spin"] {
   animation: spin 160s steps(960) infinite;
@@ -90,6 +133,12 @@
   }
 }
 
+@keyframes glimmer {
+  to {
+    opacity: 0.45;
+  }
+}
+
 @keyframes flow {
   to {
     transform: translateY(var(--flow));
@@ -126,6 +175,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layer[data-motion],
+  .night,
   .water {
     animation: none;
   }

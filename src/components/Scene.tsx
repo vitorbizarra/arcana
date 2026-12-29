@@ -2,6 +2,7 @@ import Image, { getImageProps, type StaticImageData } from "next/image";
 import { ViewTransition, type CSSProperties } from "react";
 import garden from "@/scenes/garden-base.jpg";
 import layers from "@/scenes/layers.json";
+import night from "@/scenes/night.json";
 import road from "@/scenes/road-base.jpg";
 import union from "@/scenes/union-base.jpg";
 import wheel from "@/scenes/wheel-base.jpg";
@@ -19,7 +20,7 @@ const WATER = { width: 1000, height: 260 };
 
 const BASE_SIZES = "(min-width: 960px) 100vw, 200vw";
 
-function layerImage(scene: SceneName, layer: Layer) {
+function layerImage(scene: SceneName, layer: Omit<Layer, "motion">) {
   return {
     src: `/scenes/${scene}-${layer.name}.webp`,
     alt: "",
@@ -61,7 +62,7 @@ export function Scene({ name }: { name: SceneName }) {
       default="none"
     >
       <div className={styles.scene} aria-hidden="true">
-        <div className={styles.stage}>
+        <div className={styles.stage} data-scene={name}>
           <Image src={BASES[name]} alt="" fill preload placeholder="blur" sizes={BASE_SIZES} />
           {layers[name].map((layer, i) =>
             layer.motion === "river" ? (
@@ -84,6 +85,23 @@ export function Scene({ name }: { name: SceneName }) {
                 }
               />
             ),
+          )}
+          {name === "road" && (
+            <>
+              <div className={styles.light} />
+              {/* Lua e estrelas, que tomam o lugar do sol. */}
+              {night.map(({ name: layer, ...rest }) => (
+                <Image
+                  key={layer}
+                  className={`${styles.layer} ${styles.night}`}
+                  data-night={layer}
+                  {...layerImage(name, { name: layer, ...rest })}
+                  alt=""
+                  loading="lazy"
+                  style={position(rest)}
+                />
+              ))}
+            </>
           )}
           {name === "garden" &&
             PETALS.map((style, i) => (
@@ -131,6 +149,6 @@ function River({ scene, layer }: { scene: SceneName; layer: Layer }) {
   );
 }
 
-function position({ left, top, size }: Layer) {
+function position({ left, top, size }: Pick<Layer, "left" | "top" | "size">) {
   return { left: `${left}%`, top: `${top}%`, width: `${size}%` };
 }

@@ -73,7 +73,7 @@ Then open [localhost:3000](http://localhost:3000).
 | `npm run build` | Builds the site for production |
 | `npm run banners` | Rebuilds the share banner of each card |
 | `npm run icons` | Rebuilds the app icons |
-| `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one) |
+| `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one, or `--night` for the moon and stars) |
 
 ## IV · What the deck holds
 
@@ -97,6 +97,9 @@ and paper grain, borrowing the visual language of the deck without copying any c
 The script also splits each scene into a still base and loose layers, so the sun turns, clouds drift,
 petals fall and the river runs, all at a few frames per second like hand-drawn animation. Everything
 stays still for visitors who ask their device for reduced motion.
+
+The road also follows the visitor's clock: dawn, day, dusk, and a night where the moon and stars take
+the place of the sun.
 
 | <img src="src/scenes/road.jpg" alt="A road winding from a sun with a face toward a castle and mountains"> | <img src="src/scenes/garden.jpg" alt="A fruit tree between a dark and a light pillar joined by a rose garland"> |
 | :-: | :-: |

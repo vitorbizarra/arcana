@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Federo, Goudy_Bookletter_1911 } from "next/font/google";
+import { SceneHour } from "@/components/SceneHour";
+import { HOUR_SCRIPT } from "@/lib/hour";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -25,8 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${display.variable} ${body.variable}`}
       data-scroll-behavior="smooth"
+      // O script abaixo escreve a hora no <html> antes de o React chegar.
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: HOUR_SCRIPT }} />
+        <SceneHour />
+        {children}
+      </body>
     </html>
   );
 }

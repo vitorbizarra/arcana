@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
 import { drawCards, drawQuery, parseDraw, SPREAD_IDS } from "./draw.ts";
+import { hourOf } from "./hour.ts";
 import { DRAW } from "./readings/draw.ts";
 import { SYMBOLS } from "./symbols.ts";
 import { meeting, themeOf } from "./together.ts";
@@ -114,6 +115,13 @@ test("a tiragem vai para o endereço e volta igual", () => {
       assert.deepEqual(parseDraw(new URLSearchParams(drawQuery(draw))), draw);
     }
   }
+});
+
+test("a luz do cenário segue a hora do dia", () => {
+  const lights = [0, 4, 5, 6, 7, 16, 17, 18, 19, 23].map(hourOf);
+  assert.deepEqual(lights, [
+    "night", "night", "dawn", "dawn", "day", "day", "dusk", "dusk", "night", "night",
+  ]);
 });
 
 test("endereço de tiragem inválido é ignorado", () => {

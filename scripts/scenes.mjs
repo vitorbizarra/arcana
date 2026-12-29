@@ -3,7 +3,8 @@
  * contorno de nanquim, hachura, cor chapada e grão de impressão.
  * Cada cenário vira uma imagem completa e também uma base com camadas soltas
  * (raios, nuvens, estrelas, roda, água), que o site anima.
- * Uso: npm run scenes [-- cenário] [--layers]
+ * A lua e as estrelas da noite são camadas à parte, em night.json.
+ * Uso: npm run scenes [-- cenário] [--layers] | npm run scenes -- --night
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -507,6 +508,53 @@ const scenes = {
   },
 };
 
+/** Estrela da noite: pontas finas, as quatro principais mais longas. */
+function nightStar(x, y, r, sw = 2) {
+  const p = [];
+  for (let i = 0; i < 16; i++) p.push(polar(x, y, i % 2 ? r * 0.27 : i % 4 ? r * 0.52 : r, (i / 16) * TAU - Math.PI / 2));
+  return shape(poly(p), "#f7e27a", sw);
+}
+
+/** Lua crescente de perfil, com um leve sorriso, voltada para uma estrela. */
+function moonProfile(cx, cy, r) {
+  const u = r / 100, P = (x, y) => pt(cx + x * u, cy + y * u);
+  const body = `M${P(-50, -86.6)}A${r} ${r} 0 1 1 ${P(-78, 62.6)}`
+    + `C${P(-52, 76)} ${P(-12, 76)} ${P(10, 54)}`
+    + `Q${P(15, 48)} ${P(9, 44)}Q${P(3, 38)} ${P(11, 32)}`
+    + `Q${P(14, 29)} ${P(8, 27)}Q${P(4, 23)} ${P(12, 20)}`
+    + `Q${P(3, 18)} ${P(6, 14)}Q${P(9, 11)} ${P(8, 8)}`
+    + `Q${P(-6, 7)} ${P(-4, 1)}Q${P(8, -10)} ${P(13, -22)}`
+    + `Q${P(10, -28)} ${P(14, -36)}C${P(14, -62)} ${P(-14, -82)} ${P(-50, -86.6)}Z`;
+  let shade = "";
+  for (let k = 0; k < 5; k++) {
+    const rr = r * (0.93 - k * 0.05);
+    shade += `M${pt(...polar(cx, cy, rr, -0.85 + k * 0.14))}A${n(rr)} ${n(rr)} 0 0 1 ${pt(...polar(cx, cy, rr, 1.45 - k * 0.16))}`;
+  }
+  return shape(body, C.yellow, 6.5) + line(shade, 5, C.gold) + line(shade, 2)
+    // Sobrancelha, pálpebra com cílios e olhar sereno.
+    + line(`M${P(20, -31)}Q${P(31, -40)} ${P(44, -31)}`, 5)
+    + shape(`M${P(20, -14)}Q${P(27, -24)} ${P(41, -15)}Q${P(30, -8)} ${P(20, -14)}Z`, C.white, 3.6)
+    + `<circle cx="${n(cx + 26.5 * u)}" cy="${n(cy - 15 * u)}" r="${n(4 * u)}" fill="${C.ink}"/>`
+    + line(`M${P(18, -15)}Q${P(27, -26)} ${P(45, -16)}M${P(22, -20)}l${pt(-5 * u, -4 * u)}M${P(28, -22.5)}l${pt(-2 * u, -5 * u)}`, 3.4)
+    + line(`M${P(5, 6)}Q${P(11, 0)} ${P(13, 6)}`, 3)
+    + shape(`M${P(12, 20)}Q${P(3, 18)} ${P(6, 14)}Q${P(14, 14)} ${P(25, 17)}Q${P(18, 26)} ${P(8, 27)}Q${P(4, 23)} ${P(12, 20)}Z`, C.red, 3)
+    + line(`M${P(11, 20.5)}Q${P(20, 21)} ${P(28, 14)}`, 3.4)
+    + `<circle cx="${n(cx + 47 * u)}" cy="${n(cy + 8 * u)}" r="${n(10 * u)}" fill="${C.orange}" opacity="0.55"/>`
+    + line(`M${P(40, 14)}a${n(9 * u)} ${n(9 * u)} 0 1 0 ${pt(3 * u, -14 * u)}`, 2.8)
+    + nightStar(cx - 48 * u, cy - 6 * u, 32 * u);
+}
+
+/** Noite na estrada: a lua e as estrelas tomam o lugar do sol. */
+function nightLayers() {
+  const stars = (list) => list.map(([x, y, r]) => nightStar(x, y, r * 1.3, 0)).join("");
+  const area = [0, 0, W, 760];
+  return [
+    { name: "night-stars-1", box: area, svg: stars([[560, 150, 30], [700, 640, 16], [1080, 180, 22], [1190, 560, 30], [1290, 120, 16], [1560, 520, 26], [1980, 640, 20], [2150, 170, 28], [90, 130, 18], [520, 520, 14], [1750, 660, 14], [660, 80, 13]]) },
+    { name: "night-stars-2", box: area, svg: stars([[470, 330, 16], [610, 320, 22], [1130, 380, 14], [1020, 630, 24], [1260, 330, 20], [1430, 250, 14], [1480, 640, 16], [1880, 560, 30], [2060, 330, 16], [2330, 110, 20], [60, 480, 22], [930, 110, 14]]) },
+    { name: "crescent", box: square(CX, 370, 215), svg: moonProfile(CX, 370, 198) },
+  ];
+}
+
 const wobble = ([x, y, w, h]) => `<filter id="hand" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="13" xChannelSelector="R" yChannelSelector="G" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="c"/><feDisplacementMap in="b" in2="c" scale="5" xChannelSelector="G" yChannelSelector="R"/></filter>`;
 // Grão do papel e falhas de tinta por cima de tudo.
 const paperSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 0.98 0 0 0 0 0.93 0 0 0 0 0.84 1.5 0 0 0 -0.68"/></filter><rect width="${W}" height="${H}" filter="url(#g)"/></svg>`;
@@ -550,22 +598,31 @@ async function saveWater(file) {
 
 const args = process.argv.slice(2);
 const layersOnly = args.includes("--layers");
+const nightOnly = args.includes("--night");
 const only = args.find((arg) => !arg.startsWith("--"));
 const manifestFile = "src/scenes/layers.json";
 const manifest = JSON.parse(await readFile(manifestFile, "utf8").catch(() => "{}"));
 
+// Posições em porcentagem da cena, prontas para o CSS.
+const percent = (v, total) => Math.round((v / total) * 1e5) / 1e3;
+const placed = ([x, y, w, h]) => ({
+  width: w, height: h,
+  left: percent(x, W), top: percent(y, H), size: percent(w, W),
+});
+
 await mkdir("public/scenes", { recursive: true });
+
+const night = nightLayers();
+await Promise.all(night.map((layer) => saveLayer(layer, `public/scenes/road-${layer.name}.webp`)));
+await writeFile("src/scenes/night.json", JSON.stringify(night.map(({ name, box }) => ({ name, ...placed(box) })), null, 2) + "\n");
+if (nightOnly) process.exit(0);
+
 await saveWater("public/scenes/water.webp");
 await Promise.all(
   Object.entries(scenes).filter(([name]) => !only || only === name).map(async ([name, draw]) => {
     const items = draw().map((item) => (typeof item === "string" ? { full: item, base: item, layers: [] } : item));
     const layers = items.flatMap((item) => item.layers);
-    // Posições em porcentagem da cena, prontas para o CSS.
-    const percent = (v, total) => Math.round((v / total) * 1e5) / 1e3;
-    manifest[name] = layers.map(({ name: layer, motion, box: [x, y, w, h] }) => ({
-      name: layer, motion, width: w, height: h,
-      left: percent(x, W), top: percent(y, H), size: percent(w, W),
-    }));
+    manifest[name] = layers.map(({ name: layer, motion, box }) => ({ name: layer, motion, ...placed(box) }));
     await Promise.all([
       layersOnly || saveScene(items.map((item) => item.full).join(""), `src/scenes/${name}.jpg`),
       saveScene(items.map((item) => item.base ?? "").join(""), `src/scenes/${name}-base.jpg`),
