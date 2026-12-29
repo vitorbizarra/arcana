@@ -19,7 +19,7 @@ import type { Excerpt } from "@/lib/readings/excerpts";
 import type { ShareKind } from "@/lib/share";
 import { Burst } from "./Burst";
 import { CardBack } from "./CardBack";
-import { Counting, countingTime } from "./Counting";
+import { Counting, countingTime, type Count } from "./Counting";
 import { HERO_ID } from "./Hero";
 import { ShareButton } from "./ShareButton";
 import styles from "./Calculator.module.css";
@@ -45,7 +45,7 @@ export function Spread({
 }: {
   label: string;
   /** Conta mostrada sobre o maço: a carta espera por ela para virar. */
-  counting?: Reduction;
+  counting?: Count;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -88,17 +88,27 @@ function settle(event: PointerEvent<HTMLDivElement>) {
   }
 }
 
-type CardProps = {
-  arcanum: number;
+/** Conta de um arcano, que termina no número da carta. */
+export const countOf = ({ steps, arcanum }: Reduction): Count => ({
+  steps,
+  result: ARCANA[arcanum].numeral,
+});
+
+type TurningProps = {
   /** Sai de um maço embaralhado. */
   shuffle?: boolean;
   /** Raios e estrelas se abrem atrás dela ao virar. */
   burst?: boolean;
-  counting?: Reduction;
+  counting?: Count;
 };
 
 /** Carta que começa de costas e vira ao aparecer. */
-export function Card({ arcanum, shuffle, burst, counting }: CardProps) {
+export function TurningCard({
+  shuffle,
+  burst,
+  counting,
+  children,
+}: TurningProps & { children: ReactNode }) {
   const id = useId();
   return (
     <div
@@ -109,7 +119,7 @@ export function Card({ arcanum, shuffle, burst, counting }: CardProps) {
       onPointerCancel={settle}
     >
       {burst && <Burst />}
-      {counting && <Counting reduction={counting} />}
+      {counting && <Counting count={counting} />}
       {shuffle &&
         DECK.map((i) => (
           <div
@@ -124,23 +134,30 @@ export function Card({ arcanum, shuffle, burst, counting }: CardProps) {
         <div className={styles.back}>
           <CardBack id={id} />
         </div>
-        <div className={styles.face}>
-          <Image
-            src={cardImage(arcanum)}
-            alt={`Carta ${ARCANA[arcanum].name} do tarot Rider-Waite-Smith`}
-            fill
-            draggable={false}
-            loading="eager"
-            sizes="(min-width: 960px) 24rem, 76vw"
-          />
-        </div>
+        <div className={styles.face}>{children}</div>
       </div>
     </div>
   );
 }
 
+/** Carta de um arcano. */
+export function Card({ arcanum, ...turning }: TurningProps & { arcanum: number }) {
+  return (
+    <TurningCard {...turning}>
+      <Image
+        src={cardImage(arcanum)}
+        alt={`Carta ${ARCANA[arcanum].name} do tarot Rider-Waite-Smith`}
+        fill
+        draggable={false}
+        loading="eager"
+        sizes="(min-width: 960px) 24rem, 76vw"
+      />
+    </TurningCard>
+  );
+}
+
 /** Carta principal. No celular ela encolhe com a rolagem e segue presa no topo com o nome. */
-export function Stage({ arcanum, counting }: { arcanum: number; counting?: Reduction }) {
+export function Stage({ arcanum, counting }: { arcanum: number; counting?: Count }) {
   const { name, numeral } = ARCANA[arcanum];
   return (
     <div className={styles.stage}>
@@ -194,7 +211,7 @@ export function Plate({
   );
 }
 
-export function Sum({ reduction }: { reduction: Reduction }) {
+export function Sum({ reduction }: { reduction: Pick<Reduction, "steps"> & Partial<Reduction> }) {
   return (
     <p className={styles.math}>
       <span>A conta</span>

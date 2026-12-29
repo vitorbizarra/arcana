@@ -17,7 +17,7 @@ import {
 import { Hero } from "./Hero";
 import { Person } from "./Person";
 import { Interpretation } from "./Interpretation";
-import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { backToForm, countOf, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 const PEOPLE = ["Primeira pessoa", "Segunda pessoa"];
@@ -52,8 +52,8 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
 
   if (result) {
     return (
-      <Spread label="Arcano do relacionamento" counting={result}>
-        <Stage arcanum={result.arcanum} counting={result} />
+      <Spread label="Arcano do relacionamento" counting={countOf(result)}>
+        <Stage arcanum={result.arcanum} counting={countOf(result)} />
         <Plate
           kind="relationship"
           title={title}

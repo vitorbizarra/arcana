@@ -23,7 +23,7 @@ import { BirthForm } from "./BirthForm";
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
 import { PetalRain } from "./PetalRain";
-import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { backToForm, countOf, Plate, Spread, Stage, Sum } from "./Reading";
 import { Together } from "./Together";
 import { Timeline } from "./Timeline";
 import styles from "./Calculator.module.css";
@@ -58,13 +58,14 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
 
   if (birth) {
     const result = calculate(kind, birth);
+    const count = countOf(result.reduction);
     return (
       <Spread
         key={formatDate(birth)}
         label={`Arcano de quem nasceu em ${formatDate(birth)}`}
-        counting={result.reduction}
+        counting={count}
       >
-        <Stage arcanum={result.reduction.arcanum} counting={result.reduction} />
+        <Stage arcanum={result.reduction.arcanum} counting={count} />
         {result.birthday && <PetalRain />}
         <Reading
           kind={kind}

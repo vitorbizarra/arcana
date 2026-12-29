@@ -1,6 +1,4 @@
 import type { CSSProperties } from "react";
-import { ARCANA } from "@/lib/arcana";
-import type { Reduction } from "@/lib/calc";
 import styles from "./Counting.module.css";
 
 /** Segundos: espera inicial, tempo da soma e tempo de cada número seguinte. */
@@ -8,22 +6,25 @@ const WAIT = 0.2;
 const TERMS = 0.9;
 const NEXT = 0.4;
 
+/** Conta animada: as linhas da soma e o que ela revela no fim. */
+export type Count = { steps: string[]; result: string };
+
 /** Quanto a conta leva até a carta virar. */
-export const countingTime = ({ steps }: Reduction) => WAIT + TERMS + NEXT * (steps.length + 1);
+export const countingTime = ({ steps }: Count) => WAIT + TERMS + NEXT * (steps.length + 1);
 
 /**
- * A conta da data sobre o maço: os algarismos saltam, viram o total e, por fim, o número
- * da carta. É só visual: a conta escrita continua no fim da leitura.
+ * A conta da data sobre o maço: os algarismos saltam, viram o total e, por fim, o que
+ * ela revela. É só visual: a conta escrita continua no fim da leitura.
  */
-export function Counting({ reduction }: { reduction: Reduction }) {
-  const [terms] = reduction.steps[0].split(" = ");
-  const totals = reduction.steps.map((step) => step.split(" = ")[1]);
-  const numbers = [...totals, ARCANA[reduction.arcanum].numeral];
+export function Counting({ count }: { count: Count }) {
+  const [terms] = count.steps[0].split(" = ");
+  const totals = count.steps.map((step) => step.split(" = ")[1]);
+  const numbers = [...totals, count.result];
   return (
     <div
       className={styles.counting}
       style={
-        { "--start": `${WAIT}s`, "--length": `${countingTime(reduction) - WAIT}s` } as CSSProperties
+        { "--start": `${WAIT}s`, "--length": `${countingTime(count) - WAIT}s` } as CSSProperties
       }
       aria-hidden="true"
     >
