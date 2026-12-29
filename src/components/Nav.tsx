@@ -47,7 +47,7 @@ export function Nav({ current }: { current?: PageHref }) {
 
   return (
     <header className={styles.bar} style={{ viewTransitionName: "site-header" }}>
-      <Link href="/" transitionTypes={["home"]} className={styles.brand}>
+      <Link href="/" transitionTypes={["home"]} className={styles.brand} translate="no">
         Arcana
       </Link>
       <button

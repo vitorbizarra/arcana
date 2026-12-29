@@ -75,7 +75,7 @@ export default function Home() {
       <WarmScenes sources={NEXT_SCENES} />
       <div className={styles.intro} id={HERO_ID} tabIndex={-1}>
         <div>
-          <h1>Arcana</h1>
+          <h1 translate="no">Arcana</h1>
           <p>Três cartas do tarot, calculadas pela data de nascimento.</p>
         </div>
       </div>
