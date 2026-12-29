@@ -507,6 +507,16 @@
   background: var(--sun);
 }
 
+.more {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.more a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 .status {
   grid-column: 1 / -1;
   order: 1;

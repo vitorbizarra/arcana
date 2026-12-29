@@ -1,7 +1,7 @@
 import garden from "@/scenes/garden.jpg";
 import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
-import { ARCANA, cardImage } from "./arcana";
+import { ARCANA, arcanumPath, cardImage } from "./arcana";
 import { SITE_URL } from "./site";
 
 export type ShareKind = "personal" | "annual" | "relationship";
@@ -10,20 +10,17 @@ const KINDS = {
   personal: {
     label: "Meu arcano pessoal",
     scene: garden,
-    invite: "Descubra o seu",
-    path: "/arcano-pessoal",
+    anchor: "pessoal",
   },
   annual: {
     label: "Meu arcano anual",
     scene: wheel,
-    invite: "Descubra o seu",
-    path: "/arcano-anual",
+    anchor: "anual",
   },
   relationship: {
     label: "Nosso arcano",
     scene: union,
-    invite: "Descubra o de vocês",
-    path: "/arcano-do-relacionamento",
+    anchor: "relacionamento",
   },
 };
 
@@ -104,11 +101,11 @@ export async function drawStory(kind: ShareKind, arcanum: number): Promise<File>
   return new File([blob], "meu-arcano.jpg", { type: "image/jpeg" });
 }
 
-/** Legenda da imagem. O link vai no texto porque muitos aplicativos ignoram o campo url. */
+/** Legenda da imagem. O link abre a leitura da carta, sem data de nascimento, e vai no texto porque muitos aplicativos ignoram o campo url. */
 function caption(kind: ShareKind, arcanum: number) {
-  const { label, invite, path } = KINDS[kind];
+  const { label, anchor } = KINDS[kind];
   const { name, numeral } = ARCANA[arcanum];
-  return `${label} é ${name} (${numeral}). ${invite}: ${SITE_URL}${path}`;
+  return `${label} é ${name} (${numeral}). Leia a carta: ${SITE_URL}${arcanumPath(arcanum)}#${anchor}`;
 }
 
 /**

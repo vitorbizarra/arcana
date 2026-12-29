@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   useId,
   useLayoutEffect,
@@ -10,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { ARCANA, cardImage } from "@/lib/arcana";
+import { ARCANA, arcanumPath, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
 import { reducedMotion } from "@/lib/motion";
 import type { ShareKind } from "@/lib/share";
@@ -147,6 +148,9 @@ export function Plate({
           Calcular outra data
         </button>
       </div>
+      <p className={styles.more}>
+        <Link href={arcanumPath(arcanum)}>Conheça a carta {card.name}</Link>
+      </p>
     </article>
   );
 }
