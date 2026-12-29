@@ -3,8 +3,9 @@
 import { formatDate, type CivilDate } from "@/lib/calc";
 import { dailyArcanum } from "@/lib/daily";
 import { DAILY } from "@/lib/readings/daily";
+import { turnDailyCard, useDailyCardTurned } from "@/lib/turned";
 import { CardBack } from "./CardBack";
-import { Plate, Stage } from "./Reading";
+import { Plate, Spread, Stage } from "./Reading";
 import { useToday } from "./useToday";
 import styles from "./Calculator.module.css";
 
@@ -12,12 +13,15 @@ const TITLE = "Carta do dia";
 
 export function DailyCard() {
   const date = useToday();
+  const turned = useDailyCardTurned(date);
 
-  if (!date) {
+  if (!date || !turned) {
+    const turn = () => date && turnDailyCard(date);
     return (
       <section className={styles.spread}>
         <div className={styles.stage}>
-          <div className={styles.card}>
+          {/* A carta também responde ao toque; pelo teclado, o caminho é o botão. */}
+          <div className={`${styles.card} ${styles.unturned}`} onClick={turn}>
             <div className={styles.closed}>
               <CardBack id="daily" />
             </div>
@@ -25,7 +29,16 @@ export function DailyCard() {
         </div>
         <article className={styles.plate}>
           <h1>{TITLE}</h1>
-          <p>Uma carta dos Arcanos Maiores para cada dia, com uma ideia para pôr em prática.</p>
+          <h2>O que hoje reserva?</h2>
+          <p className={styles.text}>
+            Uma carta dos Arcanos Maiores para cada dia, com uma ideia para pôr em prática. Respire
+            fundo e vire a de hoje.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={`${styles.action} ${styles.primary}`} onClick={turn}>
+              Virar a carta
+            </button>
+          </div>
         </article>
       </section>
     );
@@ -42,7 +55,7 @@ function Drawn({ date }: { date: CivilDate }) {
     { label: "Para hoje", text: tip },
   ];
   return (
-    <section className={styles.spread}>
+    <Spread label={TITLE}>
       <Stage arcanum={arcanum} />
       <Plate kind="daily" title={`${TITLE}: ${formatDate(date)}`} arcanum={arcanum} excerpts={excerpts}>
         <p className={styles.text}>{text}</p>
@@ -51,6 +64,6 @@ function Drawn({ date }: { date: CivilDate }) {
           <p>{tip}</p>
         </section>
       </Plate>
-    </section>
+    </Spread>
   );
 }

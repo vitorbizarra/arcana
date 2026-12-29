@@ -308,6 +308,10 @@
   border-radius: 12px;
 }
 
+.unturned {
+  cursor: pointer;
+}
+
 .closed svg {
   display: block;
   width: 100%;

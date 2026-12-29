@@ -108,10 +108,7 @@ export default function Home() {
           </Link>
         ))}
 
-        <Link href="/carta-do-dia" className={styles.panel}>
-          <DailyTeaser cardClass={styles.single} textClass={styles.text} />
-          <span className={styles.go}>Ver a carta de hoje</span>
-        </Link>
+        <DailyTeaser />
 
         <Link href="/tiragem" className={styles.panel}>
           <div className={styles.fan}>
