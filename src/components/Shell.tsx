@@ -1,8 +1,10 @@
 import { ViewTransition, type ReactNode } from "react";
+import { CONTENT_ID } from "@/lib/dom";
 import { AUTHOR_URL, LINKEDIN_URL, REPO_URL } from "@/lib/site";
 import { Nav, type PageHref } from "./Nav";
 import { Scene, type SceneName } from "./Scene";
 import { ScenePause } from "./ScenePause";
+import { SkipLink } from "./SkipLink";
 import styles from "./Shell.module.css";
 
 const SOCIAL = [
@@ -40,11 +42,9 @@ export function Shell({
       <Scene name={scene} />
       <ViewTransition enter="content" exit="content" default="none">
         <div className={styles.content}>
-          <a href="#conteudo" className={styles.skip}>
-            Pular para o conteúdo
-          </a>
+          <SkipLink />
           <Nav current={current} />
-          <main id="conteudo" tabIndex={-1} className={styles.main}>{children}</main>
+          <main id={CONTENT_ID} tabIndex={-1} className={styles.main}>{children}</main>
           <footer className={styles.method}>
             <h2>{methodTitle}</h2>
             {method}

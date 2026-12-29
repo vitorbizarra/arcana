@@ -13,6 +13,7 @@ import {
 import { flushSync } from "react-dom";
 import { ARCANA, arcanumPath, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
+import { visibleById } from "@/lib/dom";
 import { reducedMotion } from "@/lib/motion";
 import type { Excerpt } from "@/lib/readings/excerpts";
 import type { ShareKind } from "@/lib/share";
@@ -27,7 +28,7 @@ function enter(element: HTMLElement | null) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-export const enterForm = () => enter(document.getElementById(HERO_ID));
+export const enterForm = () => enter(visibleById(HERO_ID));
 
 export function backToForm(clearResult: () => void) {
   flushSync(clearResult);
