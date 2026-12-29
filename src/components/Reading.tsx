@@ -27,9 +27,11 @@ function enter(element: HTMLElement | null) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+export const enterForm = () => enter(document.getElementById(HERO_ID));
+
 export function backToForm(clearResult: () => void) {
   flushSync(clearResult);
-  enter(document.getElementById(HERO_ID));
+  enterForm();
 }
 
 /** Área do resultado, no lugar do formulário. */

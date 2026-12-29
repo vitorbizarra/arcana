@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
+import { drawCards, drawQuery, parseDraw, SPREAD_IDS } from "./draw.ts";
 import { DRAW } from "./readings/draw.ts";
 import { SYMBOLS } from "./symbols.ts";
 import { meeting, themeOf } from "./together.ts";
@@ -104,6 +105,30 @@ test("cada arcano tem um endereço próprio e sem acentos", () => {
   assert.equal(new Set(slugs).size, ARCANA.length);
   for (const slug of slugs) assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
   assert.equal(slugs[8], "a-forca");
+});
+
+test("a tiragem vai para o endereço e volta igual", () => {
+  for (const spread of SPREAD_IDS) {
+    for (let i = 0; i < 200; i++) {
+      const draw = { spread, cards: drawCards() };
+      assert.deepEqual(parseDraw(new URLSearchParams(drawQuery(draw))), draw);
+    }
+  }
+});
+
+test("endereço de tiragem inválido é ignorado", () => {
+  for (const query of [
+    "",
+    "tiragem=tempo",
+    "cartas=1-2-3",
+    "tiragem=outra&cartas=1-2-3",
+    "tiragem=tempo&cartas=1-2",
+    "tiragem=tempo&cartas=1-1-2",
+    "tiragem=tempo&cartas=1-2-22",
+    "tiragem=tempo&cartas=a-b-c",
+  ]) {
+    assert.equal(parseDraw(new URLSearchParams(query)), null, query);
+  }
 });
 
 test("qualquer data gera um arcano entre 0 e 21", () => {

@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { Shell } from "@/components/Shell";
-import { ThreeCards } from "@/components/ThreeCards";
+import { SpreadForm, ThreeCards } from "@/components/ThreeCards";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -9,6 +10,8 @@ export const metadata = pageMetadata({
   path: "/tiragem",
   banner: { file: "deck.jpg", alt: "As cartas A Estrela, O Sol e A Lua sobre uma paisagem." },
 });
+
+const HERO = { title: "Três cartas", lede: "Uma tiragem rápida para pensar numa questão." };
 
 export default function DrawPage() {
   return (
@@ -23,7 +26,10 @@ export default function DrawPage() {
         </p>
       }
     >
-      <ThreeCards title="Três cartas" lede="Uma tiragem rápida para pensar numa questão." />
+      {/* A tiragem vem do endereço, que só se conhece no navegador. */}
+      <Suspense fallback={<SpreadForm {...HERO} />}>
+        <ThreeCards {...HERO} />
+      </Suspense>
     </Shell>
   );
 }
