@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/arcano-pessoal",
     "/arcano-anual",
     "/arcano-do-relacionamento",
+    "/carta-do-dia",
     "/arcanos",
     ...ARCANA.map((_, index) => arcanumPath(index)),
   ].map((path) => ({ url: `${SITE_URL}${path}` }));

@@ -1,27 +1,33 @@
 import garden from "@/scenes/garden.jpg";
+import road from "@/scenes/road.jpg";
 import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
 import { ARCANA, arcanumPath, cardImage } from "./arcana";
 import { download } from "./download";
 import { SITE_URL } from "./site";
 
-export type ShareKind = "personal" | "annual" | "relationship";
+export type ShareKind = "personal" | "annual" | "relationship" | "daily";
 
 const KINDS = {
   personal: {
     label: "Meu arcano pessoal",
     scene: garden,
-    anchor: "pessoal",
+    anchor: "#pessoal",
   },
   annual: {
     label: "Meu arcano anual",
     scene: wheel,
-    anchor: "anual",
+    anchor: "#anual",
   },
   relationship: {
     label: "Nosso arcano",
     scene: union,
-    anchor: "relacionamento",
+    anchor: "#relacionamento",
+  },
+  daily: {
+    label: "Minha carta do dia",
+    scene: road,
+    anchor: "",
   },
 };
 
@@ -106,7 +112,7 @@ export async function drawStory(kind: ShareKind, arcanum: number): Promise<File>
 function caption(kind: ShareKind, arcanum: number) {
   const { label, anchor } = KINDS[kind];
   const { name, numeral } = ARCANA[arcanum];
-  return `${label} é ${name} (${numeral}). Leia a carta: ${SITE_URL}${arcanumPath(arcanum)}#${anchor}`;
+  return `${label} é ${name} (${numeral}). Leia a carta: ${SITE_URL}${arcanumPath(arcanum)}${anchor}`;
 }
 
 /**

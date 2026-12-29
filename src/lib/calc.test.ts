@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { calendarFile } from "./calendar.ts";
+import { dailyArcanum } from "./daily.ts";
+import { DAILY } from "./readings/daily.ts";
 import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
 import { RELATIONSHIP } from "./readings/relationship.ts";
@@ -64,10 +66,23 @@ test("rejeita datas inexistentes", () => {
 });
 
 test("todo arcano tem leitura completa", () => {
-  for (const readings of [PERSONAL, ANNUAL, RELATIONSHIP]) {
+  for (const readings of [PERSONAL, ANNUAL, RELATIONSHIP, DAILY]) {
     assert.equal(readings.length, ARCANA.length);
     for (const reading of readings) assert.ok(Object.values(reading).every(Boolean));
   }
+});
+
+test("carta do dia passa pelo baralho todo e não se repete em dias seguidos", () => {
+  const start = Date.UTC(2026, 0, 1) / 86_400_000;
+  const first = start - (start % 22);
+  const cards = Array.from({ length: 22 * 200 }, (_, i) => {
+    const date = new Date((first + i) * 86_400_000);
+    return dailyArcanum(d(date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()));
+  });
+  for (let i = 0; i < cards.length; i += 22) {
+    assert.equal(new Set(cards.slice(i, i + 22)).size, 22);
+  }
+  assert.ok(cards.every((card, i) => card !== cards[i - 1]));
 });
 
 test("lembrete do calendário dura um dia e respeita o formato", () => {

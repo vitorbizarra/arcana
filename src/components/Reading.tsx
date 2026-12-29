@@ -131,7 +131,8 @@ export function Plate({
   kind: ShareKind;
   title: string;
   arcanum: number;
-  onReset: () => void;
+  /** Sem ela, a leitura não oferece outro cálculo. */
+  onReset?: () => void;
   children: ReactNode;
 }) {
   const card = ARCANA[arcanum];
@@ -144,9 +145,11 @@ export function Plate({
       {children}
       <div className={styles.actions}>
         <ShareButton kind={kind} arcanum={arcanum} />
-        <button type="button" className={styles.action} onClick={onReset}>
-          Calcular outra data
-        </button>
+        {onReset && (
+          <button type="button" className={styles.action} onClick={onReset}>
+            Calcular outra data
+          </button>
+        )}
       </div>
       <p className={styles.more}>
         <Link href={arcanumPath(arcanum)}>Conheça a carta {card.name}</Link>
