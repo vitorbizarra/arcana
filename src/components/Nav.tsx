@@ -15,7 +15,7 @@ const PAGES = [
 export type PageHref = (typeof PAGES)[number]["href"];
 
 /** Abas no desktop; no celular, um botão que abre a gaveta lateral. */
-export function Nav({ current }: { current: PageHref }) {
+export function Nav({ current }: { current?: PageHref }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 

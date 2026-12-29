@@ -18,7 +18,7 @@ const SOCIAL = [
 ];
 
 type Props = {
-  current: PageHref;
+  current?: PageHref;
   scene: SceneName;
   method: ReactNode;
   children: ReactNode;

@@ -26,6 +26,11 @@
   letter-spacing: 0.04em;
 }
 
+.plate a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
 .plate > p {
   margin-top: 0.3rem;
   line-height: 1.35;
