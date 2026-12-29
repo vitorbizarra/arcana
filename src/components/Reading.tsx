@@ -16,7 +16,7 @@ import type { Reduction } from "@/lib/calc";
 import { visibleById } from "@/lib/dom";
 import { reducedMotion } from "@/lib/motion";
 import type { Excerpt } from "@/lib/readings/excerpts";
-import type { ShareKind } from "@/lib/share";
+import { arcanumStory, type ShareKind } from "@/lib/share";
 import { Burst } from "./Burst";
 import { CardBack } from "./CardBack";
 import { Counting, countingTime, type Count } from "./Counting";
@@ -194,7 +194,7 @@ export function Plate({
       <h2>{card.name}</h2>
       <p className={styles.keywords}>{card.keywords}</p>
       <div className={styles.share}>
-        <ShareButton kind={kind} arcanum={arcanum} excerpts={excerpts} />
+        <ShareButton content={arcanumStory(kind, arcanum)} excerpts={excerpts} />
       </div>
       {children}
       {onReset && (

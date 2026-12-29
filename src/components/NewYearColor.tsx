@@ -5,12 +5,14 @@ import type { CSSProperties } from "react";
 import { formatDate, newYearFor, personalYear, universalYear, type CivilDate } from "@/lib/calc";
 import { spinWheel } from "@/lib/motion";
 import { setSessionBirth, useSessionBirth } from "@/lib/sessionBirth";
+import { newYearStory } from "@/lib/share";
 import { COLORS, listColors, YEAR_COLORS } from "@/lib/yearColors";
 import { today } from "./BirthDateFields";
 import { BirthForm } from "./BirthForm";
 import { Hero } from "./Hero";
 import { backToForm, Spread, Sum, TurningCard } from "./Reading";
 import { RobeCard } from "./RobeCard";
+import { ShareButton } from "./ShareButton";
 import calculator from "./Calculator.module.css";
 import styles from "./NewYearColor.module.css";
 
@@ -60,6 +62,15 @@ function Result({ birth }: { birth: CivilDate }) {
         <p className={calculator.numeral}>Ano pessoal {number}</p>
         <h2>{names}</h2>
         <p className={calculator.keywords}>{focus}</p>
+        <div className={calculator.share}>
+          <ShareButton
+            content={newYearStory(number, year)}
+            excerpts={[
+              { label: "Mensagem", text },
+              { label: "Como usar", text: tip },
+            ]}
+          />
+        </div>
         <ul className={styles.swatches}>
           {colors.map((color) => (
             <li key={color}>

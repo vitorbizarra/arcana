@@ -44,7 +44,7 @@ out a timeline of your years.
   fan. The draw is kept in the URL, so a reload or a shared link shows the same cards.
 - **[The 22 cards](https://arcana-orcin-nine.vercel.app/arcanos)**: a page for each one, with its three
   readings and four symbols to tap in the drawing.
-- **Sharing**: an image of the card, with an excerpt you choose and preview first.
+- **Sharing**: an image of the card or of your New Year's color, with an excerpt you choose and preview first.
 - **Installable**: add it to a phone's home screen, with shortcuts to the main pages. It needs a
   connection to open.
 

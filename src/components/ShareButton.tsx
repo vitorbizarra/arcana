@@ -4,19 +4,20 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { download } from "@/lib/download";
 import type { Excerpt } from "@/lib/readings/excerpts";
-import { canShare, drawStory, shareStory, type ShareKind } from "@/lib/share";
+import { canShare, drawStory, shareStory, type ShareStory } from "@/lib/share";
 import calculator from "./Calculator.module.css";
 import styles from "./ShareButton.module.css";
 
-type Props = { kind: ShareKind; arcanum: number; excerpts: Excerpt[] };
+type Props = { content: ShareStory; excerpts: Excerpt[] };
 
+/** Imagem já desenhada. */
 type Story = { file: File; url: string };
 
 /** Opção sem trecho. As demais são as posições de `excerpts`. */
 const CARD_ONLY = -1;
 
 /** Botão que abre a prévia da imagem, onde se escolhe o texto que vai nela. */
-export function ShareButton({ kind, arcanum, excerpts }: Props) {
+export function ShareButton({ content, excerpts }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const group = useId();
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export function ShareButton({ kind, arcanum, excerpts }: Props) {
   useEffect(() => {
     if (!open || story || failed) return;
     let active = true;
-    drawStory(kind, arcanum, chosen === CARD_ONLY ? undefined : excerpts[chosen]).then(
+    drawStory(content, chosen === CARD_ONLY ? undefined : excerpts[chosen]).then(
       (file) => {
         if (!active) return;
         setStories((all) => ({ ...all, [chosen]: { file, url: URL.createObjectURL(file) } }));
@@ -48,7 +49,7 @@ export function ShareButton({ kind, arcanum, excerpts }: Props) {
     return () => {
       active = false;
     };
-  }, [open, story, failed, kind, arcanum, chosen, excerpts]);
+  }, [open, story, failed, content, chosen, excerpts]);
 
   function choose(option: number) {
     if (story) setPrevious(chosen);
@@ -64,14 +65,14 @@ export function ShareButton({ kind, arcanum, excerpts }: Props) {
 
   async function share(ready: Story) {
     setMessage("");
-    if (!(await shareStory(ready.file, kind, arcanum))) save(ready);
+    if (!(await shareStory(ready.file, content))) save(ready);
   }
 
   const options = [
     { value: CARD_ONLY, label: "Só a carta" },
     ...excerpts.map(({ label }, value) => ({ value, label })),
   ];
-  const shareable = story && canShare(story.file, kind, arcanum);
+  const shareable = story && canShare(story.file, content);
 
   return (
     <>

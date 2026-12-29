@@ -4,7 +4,9 @@ import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
 import { ARCANA, arcanumPath, cardImage } from "./arcana";
 import type { Excerpt } from "./readings/excerpts";
+import { ROBE_SIZE, robeArt } from "./robe";
 import { SITE_URL } from "./site";
+import { COLORS, listColors, YEAR_COLORS } from "./yearColors";
 
 export type ShareKind = "personal" | "annual" | "relationship" | "daily";
 
@@ -30,6 +32,58 @@ const KINDS = {
     anchor: "",
   },
 };
+
+/** O que muda de uma imagem de compartilhamento para outra. */
+export type ShareStory = {
+  label: string;
+  title: string;
+  keywords: string;
+  /** Endereço da imagem de fundo. */
+  scene: string;
+  /** Carta em destaque, com textos opcionais nas margens de cima e de baixo. */
+  card: { src: string; top?: string; bottom?: string };
+  /** Legenda que acompanha a imagem. */
+  caption: string;
+  fileName: string;
+};
+
+/** O link da legenda abre a leitura da carta, sem data de nascimento, e vai no texto porque muitos aplicativos ignoram o campo url. */
+export function arcanumStory(kind: ShareKind, arcanum: number): ShareStory {
+  const { label, scene, anchor } = KINDS[kind];
+  const { name, numeral, keywords } = ARCANA[arcanum];
+  return {
+    label,
+    title: name,
+    keywords,
+    scene: scene.src,
+    card: { src: cardImage(arcanum) },
+    caption: `${label} é ${name} (${numeral}). Leia a carta: ${SITE_URL}${arcanumPath(arcanum)}${anchor}`,
+    fileName: "meu-arcano.jpg",
+  };
+}
+
+/** Cor da virada de um ano pessoal. */
+export function newYearStory(number: number, year: number): ShareStory {
+  const { colors, focus } = YEAR_COLORS[number];
+  const { width, height } = ROBE_SIZE;
+  const art = robeArt(colors.map((color) => COLORS[color].hex));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 4}" height="${height * 4}" viewBox="0 0 ${width} ${height}">${art}</svg>`;
+  const label = `Minha cor da virada para ${year}`;
+  const names = listColors(colors);
+  return {
+    label,
+    title: names,
+    keywords: focus,
+    scene: wheel.src,
+    card: {
+      src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      top: `Ano ${number}`,
+      bottom: `${year}`,
+    },
+    caption: `${label}: ${names}. Descubra a sua: ${SITE_URL}/cor-da-virada`,
+    fileName: "minha-cor-da-virada.jpg",
+  };
+}
 
 const W = 1080;
 const H = 1920;
@@ -64,19 +118,16 @@ function wrap(ctx: CanvasRenderingContext2D, font: string, text: string) {
 
 /** Imagem vertical para stories, com ou sem um trecho da leitura. Não leva data de nascimento. */
 export async function drawStory(
-  kind: ShareKind,
-  arcanum: number,
+  { label, title, keywords, scene, card: { src, top, bottom }, fileName }: ShareStory,
   excerpt?: Excerpt,
 ): Promise<File> {
-  const { label, scene } = KINDS[kind];
-  const { name, keywords } = ARCANA[arcanum];
   const css = getComputedStyle(document.documentElement);
   const color = (token: string) => css.getPropertyValue(token).trim();
   const display = color("--font-display");
   const body = color("--font-body");
   const [background, card] = await Promise.all([
-    load(scene.src),
-    load(cardImage(arcanum)),
+    load(scene),
+    load(src),
     loadFont(display),
     loadFont(body),
   ]);
@@ -112,6 +163,18 @@ export async function drawStory(
   box(cardX - 18, 232, cardW + 36, cardH + 36, 34, 7);
   ctx.drawImage(card, cardX, 250, cardW, cardH);
 
+  // As margens da túnica são as mesmas da carta na página: ver RobeCard.
+  const margin = (text: string, center: number) => {
+    ctx.fillStyle = color("--ink");
+    ctx.font = `${Math.round(cardW * 0.066)}px ${display}`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(text.toUpperCase(), W / 2, 250 + cardH * center);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = color("--paper");
+  };
+  if (top) margin(top, 0.0385);
+  if (bottom) margin(bottom, 0.9515);
+
   box(110, panelY, W - 220, panelH, 0, 7);
   ctx.lineWidth = 2;
   ctx.strokeRect(122, panelY + 12, W - 244, panelH - 24);
@@ -123,7 +186,7 @@ export async function drawStory(
     ctx.fillText(text, W / 2, panelY + y);
   };
   write(label, 80, 42, display);
-  write(name.toUpperCase(), 168, 82, display);
+  write(title.toUpperCase(), 168, 82, display);
   write(keywords, 236, 42, body, "--red-deep");
   if (excerpt) {
     write(excerpt.label, 308, 42, display);
@@ -133,29 +196,19 @@ export async function drawStory(
 
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.92));
   if (!blob) throw new Error("canvas vazio");
-  return new File([blob], "meu-arcano.jpg", { type: "image/jpeg" });
+  return new File([blob], fileName, { type: "image/jpeg" });
 }
 
-/** Legenda da imagem. O link abre a leitura da carta, sem data de nascimento, e vai no texto porque muitos aplicativos ignoram o campo url. */
-function caption(kind: ShareKind, arcanum: number) {
-  const { label, anchor } = KINDS[kind];
-  const { name, numeral } = ARCANA[arcanum];
-  return `${label} é ${name} (${numeral}). Leia a carta: ${SITE_URL}${arcanumPath(arcanum)}${anchor}`;
-}
-
-const shareData = (file: File, kind: ShareKind, arcanum: number) => ({
-  files: [file],
-  text: caption(kind, arcanum),
-});
+const shareData = (file: File, { caption }: ShareStory) => ({ files: [file], text: caption });
 
 /** Nem todo navegador compartilha arquivos. */
-export const canShare = (file: File, kind: ShareKind, arcanum: number) =>
-  Boolean(navigator.canShare?.(shareData(file, kind, arcanum)));
+export const canShare = (file: File, story: ShareStory) =>
+  Boolean(navigator.canShare?.(shareData(file, story)));
 
 /** Abre o compartilhamento do aparelho. Devolve false se ele falhar; desistir não é falha. */
-export async function shareStory(file: File, kind: ShareKind, arcanum: number) {
+export async function shareStory(file: File, story: ShareStory) {
   try {
-    await navigator.share(shareData(file, kind, arcanum));
+    await navigator.share(shareData(file, story));
     return true;
   } catch (error) {
     return error instanceof DOMException && error.name === "AbortError";
