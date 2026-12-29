@@ -29,6 +29,7 @@ import {
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
 import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { Timeline } from "./Timeline";
 import styles from "./Calculator.module.css";
 
 type Kind = "personal" | "annual";
@@ -130,7 +131,7 @@ function saveReminder({ arcanum, start, end }: AnnualCycle) {
 
 type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
 
-function Reading({ kind, title, result: { reduction, cycle }, onReset }: ReadingProps) {
+function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: ReadingProps) {
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
     <Plate kind={kind} title={title} arcanum={reduction.arcanum} onReset={onReset}>
@@ -169,6 +170,7 @@ function Reading({ kind, title, result: { reduction, cycle }, onReset }: Reading
           </button>
         </section>
       )}
+      {cycle && <Timeline birth={birth} currentYear={cycle.current.start.year} />}
     </Plate>
   );
 }
