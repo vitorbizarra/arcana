@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { Hero } from "@/components/Hero";
+import { CardBack } from "@/components/CardBack";
+import { CardHand } from "@/components/CardHand";
+import { DailyTeaser } from "@/components/DailyTeaser";
+import { HERO_ID } from "@/components/Hero";
 import { sceneSources } from "@/components/Scene";
 import { Shell } from "@/components/Shell";
 import { WarmScenes } from "@/components/WarmScenes";
@@ -69,38 +72,64 @@ export default function Home() {
         </>
       }
     >
-      <Hero
-        wide
-        title="Arcana"
-        lede="Três cartas do tarot, calculadas pela data de nascimento."
-      >
-        <WarmScenes sources={NEXT_SCENES} />
-        <div className={styles.doors}>
-          {DOORS.map(({ href, name, scene, title, text }) => (
-            <Link key={href} href={href} className={styles.door}>
-              {/* A arte da carta cresce até virar o cenário da página. */}
-              <ViewTransition
-                name={`scene-${name}`}
-                share={{ home: "morph-back", default: "morph" }}
-                default="none"
-              >
-                <span className={styles.card}>
-                  <Image src={scene} alt="" fill sizes="(min-width: 960px) 30rem, 10rem" />
-                </span>
-              </ViewTransition>
-              <div>
-                <h2>{title}</h2>
-                <p>{text}</p>
-              </div>
-            </Link>
-          ))}
+      <WarmScenes sources={NEXT_SCENES} />
+      <div className={styles.intro} id={HERO_ID} tabIndex={-1}>
+        <div>
+          <h1>Arcana</h1>
+          <p>Três cartas do tarot, calculadas pela data de nascimento.</p>
         </div>
-        <p className={styles.more}>
-          <Link href="/carta-do-dia">Carta do dia</Link>
-          <Link href="/tiragem">Três cartas</Link>
-          <Link href="/arcanos">As 22 cartas</Link>
-        </p>
-      </Hero>
+      </div>
+
+      <div className={styles.sheet}>
+        {DOORS.map(({ href, name, scene, title, text }) => (
+          <Link key={href} href={href} className={`${styles.panel} ${styles.door}`}>
+            {/* A arte da carta cresce até virar o cenário da página. */}
+            <ViewTransition
+              name={`scene-${name}`}
+              share={{ home: "morph-back", default: "morph" }}
+              default="none"
+            >
+              <span className={styles.art}>
+                <Image src={scene} alt="" fill sizes="(min-width: 960px) 30rem, 10rem" />
+              </span>
+            </ViewTransition>
+            <div className={styles.text}>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </div>
+            <span className={styles.go}>Calcular</span>
+          </Link>
+        ))}
+
+        <Link href="/carta-do-dia" className={styles.panel}>
+          <DailyTeaser cardClass={styles.single} textClass={styles.text} />
+          <span className={styles.go}>Ver a carta de hoje</span>
+        </Link>
+
+        <Link href="/tiragem" className={styles.panel}>
+          <div className={styles.fan}>
+            {["a", "b", "c"].map((id) => (
+              <div key={id}>
+                <CardBack id={`fan-${id}`} />
+              </div>
+            ))}
+          </div>
+          <div className={styles.text}>
+            <h2>Três cartas</h2>
+            <h3>Pense numa pergunta</h3>
+            <p>Passado, presente e futuro, ou situação, obstáculo e conselho.</p>
+          </div>
+          <span className={styles.go}>Tirar as cartas</span>
+        </Link>
+
+        <section className={styles.deck} aria-labelledby="baralho">
+          <div className={styles.deckTop}>
+            <h2 id="baralho">As 22 cartas</h2>
+            <Link href="/arcanos">Ver todas</Link>
+          </div>
+          <CardHand />
+        </section>
+      </div>
     </Shell>
   );
 }

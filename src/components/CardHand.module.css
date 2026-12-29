@@ -1,0 +1,121 @@
+.hand {
+  --width: 8.5rem;
+  --height: calc(var(--width) * 1655 / 960);
+  /* Distância do meio da carta até o ponto em volta do qual o leque gira. */
+  --radius: calc(var(--width) * 4.4);
+  overflow: clip;
+  /* A ordem das cartas vale só aqui dentro, sem passar por cima do menu. */
+  isolation: isolate;
+  padding-top: 2rem;
+}
+
+.cards {
+  position: relative;
+  height: var(--height);
+  list-style: none;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cards:active {
+  cursor: grabbing;
+}
+
+.cards li {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--width) / 2);
+  width: var(--width);
+  transform-origin: 50% calc(var(--height) / 2 + var(--radius));
+  transform: rotate(calc(var(--offset) * 7deg)) translateY(calc(var(--near) * -1.25rem));
+}
+
+.cards a {
+  display: block;
+  cursor: inherit;
+}
+
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 1655;
+  object-fit: cover;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+
+.caption {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1.25rem;
+  text-align: center;
+}
+
+.numeral {
+  font: 1.05rem/1 var(--display);
+}
+
+.caption h3 {
+  margin-top: 0.2rem;
+  font: 400 1.6rem/1.15 var(--display);
+}
+
+.keywords {
+  line-height: 1.3;
+  color: var(--red-deep);
+}
+
+.controls {
+  margin-top: 0.8rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.controls button,
+.controls a {
+  display: grid;
+  place-items: center;
+  height: 2.9rem;
+  color: inherit;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+.controls button {
+  width: 2.9rem;
+  padding: 0;
+  cursor: pointer;
+}
+
+.controls a {
+  padding: 0 1.1rem;
+  font: 1.15rem var(--display);
+  text-decoration: none;
+  background: var(--sun);
+}
+
+@media (hover: hover) {
+  .controls button:hover,
+  .controls a:hover {
+    background: var(--sky);
+  }
+}
+
+@media (min-width: 960px) {
+  .hand {
+    --width: 10.5rem;
+    padding-top: 2.25rem;
+  }
+
+  .caption {
+    padding-top: 1rem;
+  }
+}

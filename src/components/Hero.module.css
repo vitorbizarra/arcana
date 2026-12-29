@@ -50,14 +50,6 @@
     padding: 2.5rem 2.25rem;
   }
 
-  .plate[data-wide] {
-    max-width: min(41rem, 54vw);
-  }
-
-  .plate[data-wide] h1 {
-    font-size: 4rem;
-  }
-
   .plate > p {
     font-size: 1.3rem;
   }

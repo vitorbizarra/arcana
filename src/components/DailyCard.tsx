@@ -1,30 +1,17 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { formatDate, type CivilDate } from "@/lib/calc";
 import { dailyArcanum } from "@/lib/daily";
 import { DAILY } from "@/lib/readings/daily";
-import { today } from "./BirthDateFields";
 import { CardBack } from "./CardBack";
 import { Plate, Stage } from "./Reading";
+import { useToday } from "./useToday";
 import styles from "./Calculator.module.css";
-
-/** Quem deixa a página aberta vê a carta nova ao voltar para ela no dia seguinte. */
-function subscribe(onChange: () => void) {
-  document.addEventListener("visibilitychange", onChange);
-  return () => document.removeEventListener("visibilitychange", onChange);
-}
-
-const readToday = () => {
-  const { day, month, year } = today();
-  return `${day}/${month}/${year}`;
-};
 
 const TITLE = "Carta do dia";
 
 export function DailyCard() {
-  // A data vem do aparelho: no servidor ainda não se sabe em que dia a pessoa está.
-  const date = useSyncExternalStore(subscribe, readToday, () => null);
+  const date = useToday();
 
   if (!date) {
     return (
@@ -44,8 +31,7 @@ export function DailyCard() {
     );
   }
 
-  const [day, month, year] = date.split("/").map(Number);
-  return <Drawn key={date} date={{ day, month, year }} />;
+  return <Drawn key={formatDate(date)} date={date} />;
 }
 
 function Drawn({ date }: { date: CivilDate }) {
