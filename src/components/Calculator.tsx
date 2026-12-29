@@ -20,6 +20,7 @@ import { PERSONAL } from "@/lib/readings/personal";
 import {
   BirthDateFields,
   EMPTY_DATE,
+  focusField,
   readBirthDate,
   today,
   type DateValues,
@@ -51,11 +52,12 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { date: birth, error } = readBirthDate(values);
+    const { date: birth, error, field } = readBirthDate(values);
     if (!birth) {
       setError(error);
+      focusField(event.currentTarget, "nascimento", field);
       return;
     }
     if (remember) rememberBirth(values);
@@ -87,6 +89,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
     <Hero title={title} lede={lede}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <BirthDateFields
+          name="nascimento"
           legend="Data de nascimento"
           values={values}
           error={error}

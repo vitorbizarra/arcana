@@ -19,9 +19,25 @@ export function today(): CivilDate {
   return { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
 }
 
+type FieldName = keyof DateValues;
+
+/** Primeiro campo que não pode estar certo. Em 31 de fevereiro, por exemplo, é o dia. */
+function wrongField({ day, month, year }: CivilDate): FieldName {
+  if (day < 1 || day > 31) return "day";
+  if (month < 1 || month > 12) return "month";
+  return year < 1900 ? "year" : "day";
+}
+
+/** Leva a pessoa ao campo que precisa de correção. */
+export function focusField(form: HTMLFormElement, name: string, field: FieldName) {
+  form.querySelector<HTMLInputElement>(`input[name="${name}-${field}"]`)?.focus();
+}
+
 export function readBirthDate(
   values: DateValues,
-): { date: CivilDate; error?: undefined } | { date?: undefined; error: string } {
+):
+  | { date: CivilDate; error?: undefined; field?: undefined }
+  | { date?: undefined; error: string; field: FieldName } {
   const date = {
     day: Number(values.day),
     month: Number(values.month),
@@ -29,17 +45,23 @@ export function readBirthDate(
   };
   if (!isValidDate(date)) {
     return {
+      field: wrongField(date),
       error:
         "Essa data não existe no calendário. Confira dia, mês e ano com quatro algarismos, a partir de 1900.",
     };
   }
   if (compareDates(date, today()) > 0) {
-    return { error: "Essa data ainda não chegou. Informe uma data de nascimento." };
+    return {
+      field: "year",
+      error: "Essa data ainda não chegou. Informe uma data de nascimento.",
+    };
   }
   return { date };
 }
 
 type Props = {
+  /** Começo do nome de cada campo. */
+  name: string;
   legend: string;
   values: DateValues;
   error?: string;
@@ -48,7 +70,7 @@ type Props = {
   onChange: (values: DateValues) => void;
 };
 
-export function BirthDateFields({ legend, values, error, autoComplete, onChange }: Props) {
+export function BirthDateFields({ name: group, legend, values, error, autoComplete, onChange }: Props) {
   const errorId = useId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -72,6 +94,7 @@ export function BirthDateFields({ legend, values, error, autoComplete, onChange 
               ref={(el) => {
                 inputs.current[i] = el;
               }}
+              name={`${group}-${field.name}`}
               inputMode="numeric"
               autoComplete={autoComplete ? field.autoComplete : "off"}
               placeholder={field.placeholder}

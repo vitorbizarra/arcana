@@ -5,7 +5,7 @@ import { ARCANA } from "@/lib/arcana";
 import { relationshipArcanum } from "@/lib/calc";
 import { excerptsOf } from "@/lib/readings/excerpts";
 import { RELATIONSHIP } from "@/lib/readings/relationship";
-import { BirthDateFields, EMPTY_DATE, readBirthDate } from "./BirthDateFields";
+import { BirthDateFields, EMPTY_DATE, focusField, readBirthDate } from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Person } from "./Person";
 import { Interpretation } from "./Interpretation";
@@ -21,11 +21,14 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
   const [errors, setErrors] = useState<(string | undefined)[]>([]);
   const [result, setResult] = useState<Result | null>(null);
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const [first, second] = values.map(readBirthDate);
     if (!first.date || !second.date) {
       setErrors([first.error, second.error]);
+      const wrong = first.field ? 0 : 1;
+      const field = first.field ?? second.field;
+      if (field) focusField(event.currentTarget, `pessoa-${wrong + 1}`, field);
       return;
     }
     setResult(relationshipArcanum(first.date, second.date));
@@ -63,6 +66,7 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
         {PEOPLE.map((person, i) => (
           <BirthDateFields
             key={person}
+            name={`pessoa-${i + 1}`}
             legend={`${person}: nascimento`}
             values={values[i]}
             error={errors[i]}
