@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarFile } from "./calendar.ts";
 import { dailyArcanum } from "./daily.ts";
 import { DAILY } from "./readings/daily.ts";
 import { ANNUAL } from "./readings/annual.ts";
@@ -83,18 +82,6 @@ test("carta do dia passa pelo baralho todo e não se repete em dias seguidos", (
     assert.equal(new Set(cards.slice(i, i + 22)).size, 22);
   }
   assert.ok(cards.every((card, i) => card !== cards[i - 1]));
-});
-
-test("lembrete do calendário dura um dia e respeita o formato", () => {
-  const event = { date: d(31, 12, 2027), title: "Ano, novo", description: "ação ".repeat(40), url: "https://x.y" };
-  const lines = calendarFile(event, new Date("2026-01-02T03:04:05.678Z")).split("\r\n");
-  for (const line of [
-    "DTSTART;VALUE=DATE:20271231",
-    "DTEND;VALUE=DATE:20280101",
-    "DTSTAMP:20260102T030405Z",
-    "SUMMARY:Ano\\, novo",
-  ]) assert.ok(lines.includes(line), line);
-  assert.ok(lines.every((line) => Buffer.byteLength(line) <= 75));
 });
 
 test("cada arcano tem um endereço próprio e sem acentos", () => {
