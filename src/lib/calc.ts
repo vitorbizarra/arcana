@@ -36,14 +36,19 @@ function sumStep(terms: number[]) {
   return { total, step: `${terms.join("+")} = ${total}` };
 }
 
-/** Soma os termos e, enquanto o total passar de 22, soma os algarismos dele. */
-function reduceSum(terms: number[]): Reduction {
+/** Soma os termos e, enquanto o total passar do limite, soma os algarismos dele. */
+function reduceTo(limit: number, terms: number[]) {
   let { total, step } = sumStep(terms);
   const steps = [step];
-  while (total > 22) {
+  while (total > limit) {
     ({ total, step } = sumStep(digitsOf(String(total))));
     steps.push(step);
   }
+  return { total, steps };
+}
+
+function reduceSum(terms: number[]): Reduction {
+  const { total, steps } = reduceTo(22, terms);
   return { arcanum: total % 22, steps };
 }
 
@@ -95,6 +100,27 @@ export function currentCycle(birth: CivilDate, today: CivilDate): AnnualCycle {
   const hadBirthday = compareDates(birthdayIn(birth, today.year), today) <= 0;
   return annualCycle(birth, hadBirthday ? today.year : today.year - 1);
 }
+
+export type NumerologyYear = {
+  /** De 1 a 9. */
+  number: number;
+  steps: string[];
+};
+
+/** Ano Pessoal da numerologia: vale de janeiro a dezembro e sempre se reduz a um algarismo. */
+export function personalYear({ day, month }: CivilDate, year: number): NumerologyYear {
+  const { total, steps } = reduceTo(9, digitsOf(pad(day, 2) + pad(month, 2) + pad(year, 4)));
+  return { number: total, steps };
+}
+
+/** Ano Universal: o número que vale para todo mundo. */
+export function universalYear(year: number): NumerologyYear {
+  const { total, steps } = reduceTo(9, digitsOf(pad(year, 4)));
+  return { number: total, steps };
+}
+
+/** Ano da virada mais próxima: a que passou, até junho; a que vem, a partir de julho. */
+export const newYearFor = ({ month, year }: CivilDate) => (month > 6 ? year + 1 : year);
 
 const MONTHS = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",

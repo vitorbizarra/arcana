@@ -11,7 +11,8 @@ import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
 import { RELATIONSHIP } from "./readings/relationship.ts";
 import { ARCANA, arcanumSlug } from "./arcana.ts";
-import { annualCycle, currentCycle, formatDate, isBirthday, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
+import { COLORS, YEAR_COLORS } from "./yearColors.ts";
+import { annualCycle, currentCycle, formatDate, isBirthday, isValidDate, newYearFor, personalArcanum, personalYear, relationshipArcanum, universalYear } from "./calc.ts";
 
 const d = (day: number, month: number, year: number) => ({ day, month, year });
 
@@ -59,6 +60,32 @@ test("29 de fevereiro começa em 1º de março fora dos bissextos", () => {
   assert.deepEqual(annualCycle(birth, 2027).end, d(28, 2, 2028));
   assert.deepEqual(annualCycle(birth, 2028).start, d(29, 2, 2028));
   assert.equal(formatDate(d(1, 3, 2026)), "1º de março de 2026");
+});
+
+test("ano pessoal soma dia, mês e ano da virada até um algarismo", () => {
+  assert.deepEqual(personalYear(d(15, 8, 1990), 2027), {
+    number: 7,
+    steps: ["1+5+0+8+2+0+2+7 = 25", "2+5 = 7"],
+  });
+  // 11 e 22 também se reduzem, ao contrário dos arcanos.
+  assert.deepEqual(universalYear(2027), { number: 2, steps: ["2+0+2+7 = 11", "1+1 = 2"] });
+  assert.equal(personalYear(d(29, 9, 1990), 2027).number, 4); // 31
+  assert.equal(personalYear(d(1, 10, 1990), 2027).number, 4); // 13
+});
+
+test("a virada é a que vem no segundo semestre e a que passou no primeiro", () => {
+  assert.equal(newYearFor(d(29, 12, 2026)), 2027);
+  assert.equal(newYearFor(d(1, 1, 2027)), 2027);
+  assert.equal(newYearFor(d(30, 6, 2027)), 2027);
+  assert.equal(newYearFor(d(1, 7, 2027)), 2028);
+});
+
+test("todo ano pessoal, de 1 a 9, tem cores e textos", () => {
+  for (let number = 1; number <= 9; number++) {
+    const { colors, ...texts } = YEAR_COLORS[number];
+    assert.ok(colors.length && colors.every((color) => COLORS[color]));
+    assert.ok(Object.values(texts).every(Boolean));
+  }
 });
 
 test("rejeita datas inexistentes", () => {
