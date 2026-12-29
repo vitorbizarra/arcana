@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
 import { SYMBOLS } from "./symbols.ts";
+import { meeting, themeOf } from "./together.ts";
 import { DAILY } from "./readings/daily.ts";
 import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
@@ -85,11 +86,15 @@ test("carta do dia passa pelo baralho todo e não se repete em dias seguidos", (
   assert.ok(cards.every((card, i) => card !== cards[i - 1]));
 });
 
-test("todo arcano tem símbolos dentro da carta", () => {
+test("todo arcano tem símbolos dentro da carta e um tema", () => {
   assert.equal(SYMBOLS.length, ARCANA.length);
   for (const symbols of SYMBOLS) {
     assert.ok(symbols.length >= 3);
     for (const { x, y } of symbols) assert.ok(x > 5 && x < 95 && y > 3 && y < 92);
+  }
+  for (let a = 0; a < 22; a++) {
+    assert.ok(themeOf(a), `arcano ${a} sem tema`);
+    for (let b = 0; b < 22; b++) assert.ok(meeting(a, b).text);
   }
 });
 

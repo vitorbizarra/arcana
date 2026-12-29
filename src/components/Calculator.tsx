@@ -26,6 +26,7 @@ import {
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
 import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
+import { Together } from "./Together";
 import { Timeline } from "./Timeline";
 import styles from "./Calculator.module.css";
 
@@ -132,6 +133,9 @@ function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: 
         opening={ARCANA[reduction.arcanum][kind]}
         reading={READINGS[kind][reduction.arcanum]}
       />
+      {cycle && (
+        <Together personal={personalArcanum(birth).arcanum} annual={reduction.arcanum} />
+      )}
       <Sum reduction={reduction} />
       {cycle && next && (
         <section className={styles.next}>
