@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { ARCANA, cardImage } from "@/lib/arcana";
+import { ARCANA, arcanumPath, cardImage } from "@/lib/arcana";
 import {
   annualCycle,
   currentCycle,
@@ -12,10 +12,13 @@ import {
   type CivilDate,
   type Reduction,
 } from "@/lib/calc";
+import { calendarFile } from "@/lib/calendar";
+import { download } from "@/lib/download";
 import { spinWheel } from "@/lib/motion";
 import { forgetBirth, rememberBirth, useRememberedBirth } from "@/lib/remembered";
 import { ANNUAL } from "@/lib/readings/annual";
 import { PERSONAL } from "@/lib/readings/personal";
+import { SITE_URL } from "@/lib/site";
 import {
   BirthDateFields,
   EMPTY_DATE,
@@ -113,6 +116,18 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
   );
 }
 
+/** Entrega ao calendário do aparelho o dia em que o próximo ciclo começa. */
+function saveReminder({ arcanum, start, end }: AnnualCycle) {
+  const { name, numeral, keywords } = ARCANA[arcanum];
+  const text = calendarFile({
+    date: start,
+    title: `Começa meu ano de ${name}`,
+    description: `Arcano anual: ${name} (${numeral}). ${keywords}. Vale até ${formatDate(end)}.`,
+    url: `${SITE_URL}${arcanumPath(arcanum)}#anual`,
+  });
+  download(new File([text], "proximo-arcano.ics", { type: "text/calendar" }));
+}
+
 type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
 
 function Reading({ kind, title, result: { reduction, cycle }, onReset }: ReadingProps) {
@@ -149,6 +164,9 @@ function Reading({ kind, title, result: { reduction, cycle }, onReset }: Reading
             <p>{next.keywords}</p>
             <p>Começa em {formatDate(cycle.next.start)}.</p>
           </div>
+          <button type="button" className={styles.action} onClick={() => saveReminder(cycle.next)}>
+            Salvar no calendário
+          </button>
         </section>
       )}
     </Plate>

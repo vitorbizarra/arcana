@@ -2,6 +2,7 @@ import garden from "@/scenes/garden.jpg";
 import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
 import { ARCANA, arcanumPath, cardImage } from "./arcana";
+import { download } from "./download";
 import { SITE_URL } from "./site";
 
 export type ShareKind = "personal" | "annual" | "relationship";
@@ -127,10 +128,6 @@ export async function shareStory(
       if (error instanceof DOMException && error.name === "AbortError") return "shared";
     }
   }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  download(file);
   return "saved";
 }

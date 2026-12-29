@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { calendarFile } from "./calendar.ts";
 import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
 import { RELATIONSHIP } from "./readings/relationship.ts";
@@ -67,6 +68,18 @@ test("todo arcano tem leitura completa", () => {
     assert.equal(readings.length, ARCANA.length);
     for (const reading of readings) assert.ok(Object.values(reading).every(Boolean));
   }
+});
+
+test("lembrete do calendário dura um dia e respeita o formato", () => {
+  const event = { date: d(31, 12, 2027), title: "Ano, novo", description: "ação ".repeat(40), url: "https://x.y" };
+  const lines = calendarFile(event, new Date("2026-01-02T03:04:05.678Z")).split("\r\n");
+  for (const line of [
+    "DTSTART;VALUE=DATE:20271231",
+    "DTEND;VALUE=DATE:20280101",
+    "DTSTAMP:20260102T030405Z",
+    "SUMMARY:Ano\\, novo",
+  ]) assert.ok(lines.includes(line), line);
+  assert.ok(lines.every((line) => Buffer.byteLength(line) <= 75));
 });
 
 test("cada arcano tem um endereço próprio e sem acentos", () => {
