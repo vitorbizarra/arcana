@@ -1,0 +1,74 @@
+.burst {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.rays,
+.star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+}
+
+.rays {
+  width: 270cqw;
+  height: 270cqw;
+  margin: -135cqw;
+  animation: open 1.7s calc(var(--shuffle) + 0.3s) steps(26);
+}
+
+.star {
+  width: 16cqw;
+  height: 16cqw;
+  margin: -8cqw;
+  animation: leap 1.3s calc(var(--shuffle) + 0.45s + var(--delay)) steps(20);
+}
+
+/* No celular os raios saem de trás do quadro da leitura, sem cobrir o texto. */
+@media (max-width: 959.98px) {
+  .burst {
+    clip-path: inset(-100vh -100vw -1.1rem);
+  }
+}
+
+@keyframes open {
+  0% {
+    opacity: 1;
+    transform: scale(0.3) rotate(-20deg);
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1) rotate(2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06) rotate(10deg);
+  }
+}
+
+@keyframes leap {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.06), calc(var(--y) * 1.06)) rotate(120deg) scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}

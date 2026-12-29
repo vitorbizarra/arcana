@@ -17,6 +17,7 @@ import { visibleById } from "@/lib/dom";
 import { reducedMotion } from "@/lib/motion";
 import type { Excerpt } from "@/lib/readings/excerpts";
 import type { ShareKind } from "@/lib/share";
+import { Burst } from "./Burst";
 import { CardBack } from "./CardBack";
 import { Counting, countingTime } from "./Counting";
 import { HERO_ID } from "./Hero";
@@ -91,11 +92,13 @@ type CardProps = {
   arcanum: number;
   /** Sai de um maço embaralhado. */
   shuffle?: boolean;
+  /** Raios e estrelas se abrem atrás dela ao virar. */
+  burst?: boolean;
   counting?: Reduction;
 };
 
 /** Carta que começa de costas e vira ao aparecer. */
-export function Card({ arcanum, shuffle, counting }: CardProps) {
+export function Card({ arcanum, shuffle, burst, counting }: CardProps) {
   const id = useId();
   return (
     <div
@@ -105,6 +108,7 @@ export function Card({ arcanum, shuffle, counting }: CardProps) {
       onPointerLeave={settle}
       onPointerCancel={settle}
     >
+      {burst && <Burst />}
       {counting && <Counting reduction={counting} />}
       {shuffle &&
         DECK.map((i) => (
@@ -140,7 +144,7 @@ export function Stage({ arcanum, counting }: { arcanum: number; counting?: Reduc
   const { name, numeral } = ARCANA[arcanum];
   return (
     <div className={styles.stage}>
-      <Card arcanum={arcanum} counting={counting} shuffle />
+      <Card arcanum={arcanum} counting={counting} shuffle burst />
       <p className={styles.caption} aria-hidden="true">
         <span>{numeral}</span>
         {name}

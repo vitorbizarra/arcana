@@ -54,7 +54,7 @@ export function DailyTeaser() {
     <div className={styles.panel} data-just-turned={justTurned || undefined}>
       {justTurned ? (
         <div className={styles.turning}>
-          <Card arcanum={arcanum} />
+          <Card arcanum={arcanum} burst />
         </div>
       ) : (
         <div className={styles.single}>
