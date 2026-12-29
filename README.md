@@ -96,7 +96,7 @@ Then open [localhost:3000](http://localhost:3000).
 | `npm run build` | Builds the site for production |
 | `npm run banners` | Rebuilds the share banners |
 | `npm run icons` | Rebuilds the app icons |
-| `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one, or `--night` for the moon and stars) |
+| `npm run scenes` | Redraws the background scenes (takes a few minutes; pass scene names to redraw only those, or `--night` for the moon and stars) |
 
 ## V · What the deck holds
 
@@ -119,7 +119,7 @@ Then open [localhost:3000](http://localhost:3000).
 
 ## VI · The scenes
 
-The backgrounds are original. A script draws them with wavering ink outlines, hatching, flat color
+The backgrounds are original, and each page has its own. A script draws them with wavering ink outlines, hatching, flat color
 and paper grain, borrowing the visual language of the deck without copying any card.
 
 The script also splits each scene into a still base and loose layers, so the sun turns, clouds drift,
@@ -137,6 +137,12 @@ paper theater. The sun and the moon answer when touched.
 | **THE ROAD.** | **THE GARDEN.** |
 | <img src="src/scenes/wheel.jpg" alt="A wheel of twelve moon phases among clouds above the sea"> | <img src="src/scenes/union.jpg" alt="Two streams joining into one river between two trees, under the sun and the moon"> |
 | **THE WHEEL.** | **THE UNION.** |
+| <img src="src/scenes/eve.jpg" alt="Fireworks over a night beach with palm trees and small boats carrying flowers and candles"> | <img src="src/scenes/dawn.jpg" alt="A sun with a face rising behind a green hill, above a field of sunflowers"> |
+| **THE EVE.** | **THE DAWN.** |
+| <img src="src/scenes/gates.jpg" alt="Three stone gates showing night, day and dusk, with three paths that join into one"> | <img src="src/scenes/hall.jpg" alt="A hall with black and white pillars, red drapes, a checkered floor and the sun in a window"> |
+| **THE GATES.** | **THE HALL.** |
+| <img src="src/scenes/peak.jpg" alt="A lantern with a star inside shining on top of a snowy peak"> | <img src="src/scenes/lost.jpg" alt="A crescent moon in profile over a path between two towers and a pool"> |
+| **THE PEAK.** | **THE LOST PATH.** |
 
 ## Credits
 
