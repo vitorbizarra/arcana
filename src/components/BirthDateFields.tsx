@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { compareDates, isValidDate, type CivilDate } from "@/lib/calc";
+import { compareDates, daysInMonth, isValidDate, monthName, type CivilDate } from "@/lib/calc";
 import styles from "./Calculator.module.css";
 
 const FIELDS = [
@@ -21,11 +21,36 @@ export function today(): CivilDate {
 
 type FieldName = keyof DateValues;
 
-/** Primeiro campo que não pode estar certo. Em 31 de fevereiro, por exemplo, é o dia. */
-function wrongField({ day, month, year }: CivilDate): FieldName {
-  if (day < 1 || day > 31) return "day";
-  if (month < 1 || month > 12) return "month";
-  return year < 1900 ? "year" : "day";
+export type DateError = { field: FieldName; message: string };
+
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** O primeiro engano da data, dito de forma que a pessoa saiba o que corrigir. */
+function findError(values: DateValues, date: CivilDate): DateError | undefined {
+  const { day, month, year } = date;
+  const empty = FIELDS.find(({ name }) => !values[name]);
+  if (empty) return { field: empty.name, message: `Preencha o ${empty.label.toLowerCase()}.` };
+  if (day < 1 || day > 31) return { field: "day", message: "O dia vai de 1 a 31." };
+  if (month < 1 || month > 12) return { field: "month", message: "O mês vai de 1 a 12." };
+  if (year < 1900) {
+    return {
+      field: "year",
+      message: "Escreva o ano com quatro algarismos, a partir de 1900.",
+    };
+  }
+  if (!isValidDate(date)) {
+    const days = daysInMonth(month, year);
+    return {
+      field: "day",
+      message: `${capitalize(monthName(month))} de ${year} tem só ${days} dias.`,
+    };
+  }
+  if (compareDates(date, today()) > 0) {
+    return {
+      field: "year",
+      message: "Essa data ainda não chegou. Informe uma data de nascimento.",
+    };
+  }
 }
 
 /** Leva a pessoa ao campo que precisa de correção. */
@@ -35,28 +60,14 @@ export function focusField(form: HTMLFormElement, name: string, field: FieldName
 
 export function readBirthDate(
   values: DateValues,
-):
-  | { date: CivilDate; error?: undefined; field?: undefined }
-  | { date?: undefined; error: string; field: FieldName } {
+): { date: CivilDate; error?: undefined } | { date?: undefined; error: DateError } {
   const date = {
     day: Number(values.day),
     month: Number(values.month),
     year: Number(values.year),
   };
-  if (!isValidDate(date)) {
-    return {
-      field: wrongField(date),
-      error:
-        "Essa data não existe no calendário. Confira dia, mês e ano com quatro algarismos, a partir de 1900.",
-    };
-  }
-  if (compareDates(date, today()) > 0) {
-    return {
-      field: "year",
-      error: "Essa data ainda não chegou. Informe uma data de nascimento.",
-    };
-  }
-  return { date };
+  const error = findError(values, date);
+  return error ? { error } : { date };
 }
 
 type Props = {
@@ -64,7 +75,7 @@ type Props = {
   name: string;
   legend: string;
   values: DateValues;
-  error?: string;
+  error?: DateError;
   /** Só faz sentido para a data de quem está usando o site. */
   autoComplete?: boolean;
   onChange: (values: DateValues) => void;
@@ -99,14 +110,14 @@ export function BirthDateFields({ name: group, legend, values, error, autoComple
               autoComplete={autoComplete ? field.autoComplete : "off"}
               placeholder={field.placeholder}
               value={values[field.name]}
-              aria-invalid={error ? true : undefined}
+              aria-invalid={error?.field === field.name ? true : undefined}
               onChange={(e) => change(i, e.target.value)}
             />
           </label>
         ))}
       </fieldset>
       <p id={errorId} role="alert" className={styles.error}>
-        {error}
+        {error?.message}
       </p>
     </div>
   );

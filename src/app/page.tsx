@@ -5,6 +5,7 @@ import { CardBack } from "@/components/CardBack";
 import { CardHand } from "@/components/CardHand";
 import { DailyTeaser } from "@/components/DailyTeaser";
 import { HERO_ID } from "@/components/Hero";
+import { HomeBirth } from "@/components/HomeBirth";
 import { sceneSources } from "@/components/Scene";
 import { Shell } from "@/components/Shell";
 import { WarmScenes } from "@/components/WarmScenes";
@@ -81,6 +82,8 @@ export default function Home() {
       </div>
 
       <div className={styles.sheet}>
+        <HomeBirth />
+
         {DOORS.map(({ href, name, scene, title, text }) => (
           <Link key={href} href={href} className={`${styles.panel} ${styles.door}`}>
             {/* A arte da carta cresce até virar o cenário da página. */}

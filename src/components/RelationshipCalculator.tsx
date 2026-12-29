@@ -5,7 +5,15 @@ import { ARCANA } from "@/lib/arcana";
 import { relationshipArcanum } from "@/lib/calc";
 import { excerptsOf } from "@/lib/readings/excerpts";
 import { RELATIONSHIP } from "@/lib/readings/relationship";
-import { BirthDateFields, EMPTY_DATE, focusField, readBirthDate } from "./BirthDateFields";
+import { useSessionBirth } from "@/lib/sessionBirth";
+import {
+  BirthDateFields,
+  EMPTY_DATE,
+  focusField,
+  readBirthDate,
+  type DateError,
+  type DateValues,
+} from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Person } from "./Person";
 import { Interpretation } from "./Interpretation";
@@ -17,8 +25,16 @@ const PEOPLE = ["Primeira pessoa", "Segunda pessoa"];
 type Result = ReturnType<typeof relationshipArcanum>;
 
 export function RelationshipCalculator({ title, lede }: { title: string; lede: string }) {
-  const [values, setValues] = useState([EMPTY_DATE, EMPTY_DATE]);
-  const [errors, setErrors] = useState<(string | undefined)[]>([]);
+  const birth = useSessionBirth();
+  const [edited, setEdited] = useState<(DateValues | null)[]>([null, null]);
+  // A data já informada em outra leitura entra como a da primeira pessoa.
+  const known = birth && {
+    day: String(birth.day).padStart(2, "0"),
+    month: String(birth.month).padStart(2, "0"),
+    year: String(birth.year),
+  };
+  const values = [edited[0] ?? known ?? EMPTY_DATE, edited[1] ?? EMPTY_DATE];
+  const [errors, setErrors] = useState<(DateError | undefined)[]>([]);
   const [result, setResult] = useState<Result | null>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -26,9 +42,9 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
     const [first, second] = values.map(readBirthDate);
     if (!first.date || !second.date) {
       setErrors([first.error, second.error]);
-      const wrong = first.field ? 0 : 1;
-      const field = first.field ?? second.field;
-      if (field) focusField(event.currentTarget, `pessoa-${wrong + 1}`, field);
+      const wrong = first.error ?? second.error;
+      const name = first.error ? "pessoa-1" : "pessoa-2";
+      if (wrong) focusField(event.currentTarget, name, wrong.field);
       return;
     }
     setResult(relationshipArcanum(first.date, second.date));
@@ -71,7 +87,7 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
             values={values[i]}
             error={errors[i]}
             onChange={(next) => {
-              setValues((all) => all.map((v, k) => (k === i ? next : v)));
+              setEdited((all) => all.map((v, k) => (k === i ? next : v)));
               setErrors((all) => all.map((e, k) => (k === i ? undefined : e)));
             }}
           />

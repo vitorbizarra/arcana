@@ -219,7 +219,7 @@
 @media (min-width: 960px) {
   /* O título ocupa o céu à direita do sol. */
   .intro {
-    min-height: max(17rem, calc(100svh - var(--nav-height) - 21rem));
+    min-height: max(17rem, calc(100svh - var(--nav-height) - 27rem));
     max-width: 70rem;
     margin: 0 auto;
     justify-content: center;

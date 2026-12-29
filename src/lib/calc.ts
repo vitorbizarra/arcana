@@ -97,6 +97,8 @@ const MONTHS = [
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
+export const monthName = (month: number) => MONTHS[month - 1];
+
 export function formatDate({ day, month, year }: CivilDate) {
   return `${day === 1 ? "1º" : day} de ${MONTHS[month - 1]} de ${year}`;
 }

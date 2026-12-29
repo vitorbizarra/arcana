@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { ARCANA, cardImage } from "@/lib/arcana";
 import {
   annualCycle,
@@ -13,18 +13,12 @@ import {
   type Reduction,
 } from "@/lib/calc";
 import { spinWheel } from "@/lib/motion";
-import { forgetBirth, rememberBirth, useRememberedBirth } from "@/lib/remembered";
 import { ANNUAL } from "@/lib/readings/annual";
 import { excerptsOf } from "@/lib/readings/excerpts";
 import { PERSONAL } from "@/lib/readings/personal";
-import {
-  BirthDateFields,
-  EMPTY_DATE,
-  focusField,
-  readBirthDate,
-  today,
-  type DateValues,
-} from "./BirthDateFields";
+import { setSessionBirth, useSessionBirth } from "@/lib/sessionBirth";
+import { today } from "./BirthDateFields";
+import { BirthForm } from "./BirthForm";
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
 import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
@@ -42,44 +36,30 @@ type Result = {
   cycle?: { current: AnnualCycle; next: AnnualCycle };
 };
 
+function calculate(kind: Kind, birth: CivilDate): Result {
+  if (kind === "personal") return { birth, reduction: personalArcanum(birth) };
+  const current = currentCycle(birth, today());
+  const next = annualCycle(birth, current.start.year + 1);
+  return { birth, reduction: current, cycle: { current, next } };
+}
+
 export function Calculator({ kind, title, lede }: { kind: Kind; title: string; lede: string }) {
-  const remembered = useRememberedBirth();
-  // Enquanto a pessoa não mexe, valem a data guardada e a escolha de guardá-la.
-  const [edited, setEdited] = useState<DateValues | null>(null);
-  const [choice, setChoice] = useState<boolean | null>(null);
-  const values = edited ?? remembered ?? EMPTY_DATE;
-  const remember = choice ?? remembered !== null;
-  const [error, setError] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  // Quem já informou a data em outra página chega aqui com a carta calculada.
+  const birth = useSessionBirth();
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const { date: birth, error, field } = readBirthDate(values);
-    if (!birth) {
-      setError(error);
-      focusField(event.currentTarget, "nascimento", field);
-      return;
-    }
-    if (remember) rememberBirth(values);
-    if (kind === "personal") {
-      setResult({ birth, reduction: personalArcanum(birth) });
-      return;
-    }
-    spinWheel();
-    const current = currentCycle(birth, today());
-    const next = annualCycle(birth, current.start.year + 1);
-    setResult({ birth, reduction: current, cycle: { current, next } });
-  }
-
-  if (result) {
+  if (birth) {
+    const result = calculate(kind, birth);
     return (
-      <Spread label={`Arcano de quem nasceu em ${formatDate(result.birth)}`}>
+      <Spread
+        key={formatDate(birth)}
+        label={`Arcano de quem nasceu em ${formatDate(birth)}`}
+      >
         <Stage arcanum={result.reduction.arcanum} />
         <Reading
           kind={kind}
           title={title}
           result={result}
-          onReset={() => backToForm(() => setResult(null))}
+          onReset={() => backToForm(() => setSessionBirth(null))}
         />
       </Spread>
     );
@@ -87,41 +67,37 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
 
   return (
     <Hero title={title} lede={lede}>
-      <form className={styles.form} onSubmit={submit} noValidate>
-        <BirthDateFields
-          name="nascimento"
-          legend="Data de nascimento"
-          values={values}
-          error={error}
-          autoComplete
-          onChange={(next) => {
-            setEdited(next);
-            setError("");
-          }}
-        />
-        <label className={styles.remember}>
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(event) => {
-              setChoice(event.target.checked);
-              if (event.target.checked) return;
-              // A data some do aparelho na hora, mas continua no formulário.
-              setEdited(values);
-              forgetBirth();
-            }}
-          />
-          Lembrar minha data neste aparelho
-        </label>
-        <button type="submit">Revelar arcano</button>
-      </form>
+      <BirthForm
+        submit="Revelar arcano"
+        onBirth={(date) => {
+          if (kind === "annual") spinWheel();
+          setSessionBirth(date);
+        }}
+      />
     </Hero>
   );
 }
 
+/** A mesma data serve para a outra leitura, sem digitar de novo. */
+const OTHER = {
+  personal: {
+    href: "/arcano-anual",
+    title: "E a carta do seu ano?",
+    text: "A mesma data mostra o arcano que acompanha você até o próximo aniversário.",
+    action: "Ver meu arcano anual",
+  },
+  annual: {
+    href: "/arcano-pessoal",
+    title: "E a carta da sua vida?",
+    text: "A mesma data mostra o arcano que acompanha você em todos os anos.",
+    action: "Ver meu arcano pessoal",
+  },
+} as const;
+
 type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
 
 function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: ReadingProps) {
+  const other = OTHER[kind];
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
     <Plate
@@ -167,6 +143,13 @@ function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: 
         </section>
       )}
       {cycle && <Timeline birth={birth} currentYear={cycle.current.start.year} />}
+      <section className={styles.other}>
+        <h3>{other.title}</h3>
+        <p>{other.text}</p>
+        <Link href={other.href} className={`${styles.action} ${styles.primary}`}>
+          {other.action}
+        </Link>
+      </section>
     </Plate>
   );
 }
