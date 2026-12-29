@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "banners": "node scripts/banners.mjs",
+    "icons": "node scripts/icons.mjs",
     "scenes": "node scripts/scenes.mjs",
     "test": "node --test src/lib/calc.test.ts"
   },

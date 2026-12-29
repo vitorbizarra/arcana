@@ -9,6 +9,7 @@ const body = Goudy_Bookletter_1911({ variable: "--font-body", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
+  appleWebApp: { title: SITE_NAME },
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
 };
 
