@@ -1,0 +1,262 @@
+/* Explicação da página, em papel. */
+.method {
+  padding: 1.75rem calc(1.1rem + var(--safe-right)) 2rem calc(1.1rem + var(--safe-left));
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+}
+
+.method > * {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.method h2 {
+  font: 400 1.5rem/1.2 var(--display);
+  text-wrap: balance;
+}
+
+.method p {
+  margin-top: 0.75rem;
+  text-wrap: pretty;
+}
+
+/* Rodapé do site, em nanquim. */
+.end {
+  padding: 2rem calc(1.1rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom))
+    calc(1.1rem + var(--safe-left));
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.end > * {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.end :focus-visible {
+  outline-color: var(--sun);
+}
+
+.frieze {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.frieze::before,
+.frieze::after {
+  content: "";
+  flex: 1;
+  border-top: 1.5px solid;
+}
+
+.frieze svg {
+  width: 15rem;
+}
+
+.columns {
+  margin-top: 1.75rem;
+}
+
+.brand {
+  text-align: center;
+}
+
+.brand a {
+  font: 3rem/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand p {
+  margin-top: 0.4rem;
+}
+
+.links {
+  margin-top: 1.75rem;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1rem;
+}
+
+.links h2 {
+  font: 400 1.15rem/1.3 var(--display);
+  color: var(--sun);
+}
+
+.links ul {
+  margin-top: 0.25rem;
+  list-style: none;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  line-height: 1.2;
+  color: inherit;
+  text-decoration: none;
+}
+
+.links a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.base {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+  border-top: 1.5px solid;
+}
+
+.credits {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.credits p + p {
+  margin-top: 0.4rem;
+}
+
+.credits a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.tools div {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tools a,
+.tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  color: inherit;
+  background: none;
+  border: 2px solid;
+  border-radius: 0;
+}
+
+.tools button {
+  padding: 0 0.9rem;
+  font: 1.05rem/1.2 var(--display);
+  cursor: pointer;
+}
+
+/* Quem pede menos movimento ao aparelho já vê o cenário parado. */
+@media (prefers-reduced-motion: reduce) {
+  .tools button {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .links a:hover,
+  .credits a:hover,
+  .brand a:hover {
+    color: var(--sun);
+  }
+
+  .tools a:hover,
+  .tools button:hover {
+    color: var(--ink);
+    background: var(--sun);
+    border-color: var(--sun);
+  }
+}
+
+@media (min-width: 960px) {
+  .method {
+    padding: 3rem 2rem 3.25rem;
+  }
+
+  .method,
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 40rem);
+    justify-content: center;
+    column-gap: 4rem;
+  }
+
+  .method > * {
+    margin: 0;
+  }
+
+  .method > div {
+    max-width: none;
+  }
+
+  .method h2 {
+    font-size: 2.1rem;
+  }
+
+  .method p {
+    font-size: 1.2rem;
+  }
+
+  .method div > p:first-child {
+    margin-top: 0.2rem;
+  }
+
+  .end {
+    padding: 2.75rem 2rem 2rem;
+  }
+
+  .end > * {
+    max-width: 62rem;
+  }
+
+  .frieze svg {
+    width: 20rem;
+  }
+
+  .columns {
+    margin-top: 2.5rem;
+  }
+
+  .brand {
+    text-align: left;
+  }
+
+  .brand a {
+    font-size: 3.75rem;
+  }
+
+  .links {
+    margin-top: 0.4rem;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .links h2 {
+    font-size: 1.3rem;
+  }
+
+  .links a {
+    min-height: 2.25rem;
+    font-size: 1.15rem;
+  }
+
+  .base {
+    margin-top: 2.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 3rem;
+  }
+}
