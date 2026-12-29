@@ -9,6 +9,7 @@ const PAGES = [
   { href: "/arcano-pessoal", label: "Arcano pessoal" },
   { href: "/arcano-anual", label: "Arcano anual" },
   { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento" },
+  { href: "/arcanos", label: "As cartas" },
 ] as const;
 
 export type PageHref = (typeof PAGES)[number]["href"];

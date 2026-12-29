@@ -4,7 +4,8 @@ import { useRef } from "react";
 import { ARCANA } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
 import { PERSONAL } from "@/lib/readings/personal";
-import { Card, Interpretation, Sum } from "./Reading";
+import { Interpretation } from "./Interpretation";
+import { Card, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 /** Carta de uma pessoa do relacionamento. Abre a leitura do arcano pessoal dela. */

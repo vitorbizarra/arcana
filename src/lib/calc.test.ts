@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
 import { RELATIONSHIP } from "./readings/relationship.ts";
-import { ARCANA } from "./arcana.ts";
+import { ARCANA, arcanumSlug } from "./arcana.ts";
 import { annualCycle, currentCycle, formatDate, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
 
 const d = (day: number, month: number, year: number) => ({ day, month, year });
@@ -67,6 +67,13 @@ test("todo arcano tem leitura completa", () => {
     assert.equal(readings.length, ARCANA.length);
     for (const reading of readings) assert.ok(Object.values(reading).every(Boolean));
   }
+});
+
+test("cada arcano tem um endereço próprio e sem acentos", () => {
+  const slugs = ARCANA.map((_, index) => arcanumSlug(index));
+  assert.equal(new Set(slugs).size, ARCANA.length);
+  for (const slug of slugs) assert.match(slug, /^[a-z]+(-[a-z]+)*$/);
+  assert.equal(slugs[8], "a-forca");
 });
 
 test("qualquer data gera um arcano entre 0 e 21", () => {

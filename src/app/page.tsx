@@ -95,6 +95,9 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        <Link href="/arcanos" className={styles.all}>
+          Conheça as 22 cartas
+        </Link>
       </Hero>
     </Shell>
   );

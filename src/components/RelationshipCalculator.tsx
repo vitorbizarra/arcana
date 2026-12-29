@@ -7,7 +7,8 @@ import { RELATIONSHIP } from "@/lib/readings/relationship";
 import { BirthDateFields, EMPTY_DATE, readBirthDate } from "./BirthDateFields";
 import { Hero } from "./Hero";
 import { Person } from "./Person";
-import { backToForm, Interpretation, Plate, Spread, Stage, Sum } from "./Reading";
+import { Interpretation } from "./Interpretation";
+import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 const PEOPLE = ["Primeira pessoa", "Segunda pessoa"];

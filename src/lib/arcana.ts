@@ -253,5 +253,15 @@ export const ARCANA: Arcanum[] = [
   },
 ];
 
+/** Nome sem acentos nem espaços, ex.: "a-forca". */
+export const arcanumSlug = (index: number) =>
+  ARCANA[index].name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replaceAll(" ", "-");
+
+export const arcanumPath = (index: number) => `/arcanos/${arcanumSlug(index)}`;
+
 export const cardImage = (index: number) =>
   `/cards/${String(index).padStart(2, "0")}.jpg`;

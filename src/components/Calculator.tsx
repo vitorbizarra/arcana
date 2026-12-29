@@ -17,7 +17,8 @@ import { ANNUAL } from "@/lib/readings/annual";
 import { PERSONAL } from "@/lib/readings/personal";
 import { BirthDateFields, EMPTY_DATE, readBirthDate, today } from "./BirthDateFields";
 import { Hero } from "./Hero";
-import { backToForm, Interpretation, Plate, Spread, Stage, Sum } from "./Reading";
+import { Interpretation } from "./Interpretation";
+import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
 import styles from "./Calculator.module.css";
 
 type Kind = "personal" | "annual";
