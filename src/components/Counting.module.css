@@ -1,0 +1,112 @@
+.counting {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-width: 6.5rem;
+  height: 4.5rem;
+  padding: 0 1rem;
+  font: 2.6rem/1 var(--display);
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  animation: plaque var(--length) var(--start) both;
+}
+
+.counting p {
+  grid-area: 1 / 1;
+  animation: number var(--length) var(--start) both;
+}
+
+.counting .terms {
+  font-size: 1.5rem;
+  animation-name: terms;
+}
+
+.terms span {
+  display: inline-block;
+  animation: jump 0.35s calc(var(--start) + var(--i) * 0.05s) ease-out backwards;
+}
+
+@media (min-width: 960px) {
+  .counting {
+    min-width: 8.5rem;
+    height: 6rem;
+    font-size: 3.6rem;
+  }
+
+  .counting .terms {
+    font-size: 2.1rem;
+  }
+}
+
+@keyframes plaque {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  8%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* Os termos se juntam no centro e dão lugar ao total. */
+@keyframes terms {
+  0%,
+  80% {
+    opacity: 1;
+    letter-spacing: 0;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    letter-spacing: -0.5em;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes jump {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes number {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  40%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counting {
+    display: none;
+  }
+}

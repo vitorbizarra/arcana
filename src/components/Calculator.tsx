@@ -40,7 +40,11 @@ function calculate(kind: Kind, birth: CivilDate): Result {
   if (kind === "personal") return { birth, reduction: personalArcanum(birth) };
   const current = currentCycle(birth, today());
   const next = annualCycle(birth, current.start.year + 1);
-  return { birth, reduction: current, cycle: { current, next } };
+  return {
+    birth,
+    reduction: current,
+    cycle: { current, next },
+  };
 }
 
 export function Calculator({ kind, title, lede }: { kind: Kind; title: string; lede: string }) {
@@ -53,8 +57,9 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
       <Spread
         key={formatDate(birth)}
         label={`Arcano de quem nasceu em ${formatDate(birth)}`}
+        counting={result.reduction}
       >
-        <Stage arcanum={result.reduction.arcanum} />
+        <Stage arcanum={result.reduction.arcanum} counting={result.reduction} />
         <Reading
           kind={kind}
           title={title}
@@ -96,7 +101,8 @@ const OTHER = {
 
 type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
 
-function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: ReadingProps) {
+function Reading({ kind, title, result, onReset }: ReadingProps) {
+  const { birth, reduction, cycle } = result;
   const other = OTHER[kind];
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (

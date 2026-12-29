@@ -52,8 +52,8 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
 
   if (result) {
     return (
-      <Spread label="Arcano do relacionamento">
-        <Stage arcanum={result.arcanum} />
+      <Spread label="Arcano do relacionamento" counting={result}>
+        <Stage arcanum={result.arcanum} counting={result} />
         <Plate
           kind="relationship"
           title={title}
