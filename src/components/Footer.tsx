@@ -12,6 +12,7 @@ const GROUPS: { title: string; links: { href: PageHref; label: string }[] }[] = 
       { href: "/arcano-pessoal", label: "Arcano pessoal" },
       { href: "/arcano-anual", label: "Arcano anual" },
       { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento" },
+      { href: "/cor-da-virada", label: "Cor da virada" },
     ],
   },
   {

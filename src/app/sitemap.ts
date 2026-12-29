@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/arcano-pessoal",
     "/arcano-anual",
     "/arcano-do-relacionamento",
+    "/cor-da-virada",
     "/carta-do-dia",
     "/tiragem",
     "/arcanos",

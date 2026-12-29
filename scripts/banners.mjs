@@ -1,9 +1,11 @@
 /**
- * Monta o banner de compartilhamento de cada arcano: a carta sobre o cenário da estrada.
+ * Monta os banners de compartilhamento: cartas sobre o cenário da estrada.
  * Uso: npm run banners
  */
 import { mkdir, readdir } from "node:fs/promises";
 import sharp from "sharp";
+import { ROBE_SIZE, robeArt } from "../src/lib/robe.ts";
+import { YEAR_COLORS, COLORS } from "../src/lib/yearColors.ts";
 
 const W = 1200;
 const H = 630;
@@ -28,8 +30,8 @@ const background = await sharp("src/scenes/road.jpg")
   .png()
   .toBuffer();
 
-async function card(file) {
-  const image = await sharp(`public/cards/${file}`)
+async function card(source) {
+  const image = await sharp(source)
     .resize(CARD_W, CARD_H, { fit: "cover" })
     .composite([{ input: frame(CARD_W, CARD_H, 13, 5) }])
     .png()
@@ -45,8 +47,22 @@ const files = (await readdir("public/cards")).filter((file) => /^\d\d\.jpg$/.tes
 const top = Math.round((H - CARD_H) / 2);
 
 for (const file of files) {
-  await save(file, [{ input: await card(file), left: 760, top }]);
+  await save(file, [{ input: await card(`public/cards/${file}`), left: 760, top }]);
 }
 
-const row = await Promise.all(["17.jpg", "19.jpg", "18.jpg"].map(card));
-await save("deck.jpg", row.map((input, i) => ({ input, left: 90 + i * 354, top })));
+async function saveRow(name, sources) {
+  const row = await Promise.all(sources.map(card));
+  await save(name, row.map((input, i) => ({ input, left: 90 + i * 354, top })));
+}
+
+/** Carta da cor da virada de um ano pessoal, já no tamanho do banner. */
+function robe(year) {
+  const { width, height } = ROBE_SIZE;
+  const art = robeArt(YEAR_COLORS[year].colors.map((color) => COLORS[color].hex));
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}">${art}</svg>`,
+  );
+}
+
+await saveRow("deck.jpg", ["17", "19", "18"].map((id) => `public/cards/${id}.jpg`));
+await saveRow("robes.jpg", [5, 1, 3].map(robe));

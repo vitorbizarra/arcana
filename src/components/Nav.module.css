@@ -154,7 +154,7 @@
 }
 
 /* Nas telas de computador mais estreitas, as abas usam rótulos curtos. */
-@media (min-width: 960px) and (max-width: 1239.98px) {
+@media (min-width: 960px) and (max-width: 1399.98px) {
   .tabs .long {
     display: none;
   }

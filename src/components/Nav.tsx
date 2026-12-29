@@ -9,6 +9,7 @@ const PAGES = [
   { href: "/arcano-pessoal", label: "Arcano pessoal", short: "Pessoal" },
   { href: "/arcano-anual", label: "Arcano anual", short: "Anual" },
   { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento", short: "Relacionamento" },
+  { href: "/cor-da-virada", label: "Cor da virada" },
   { href: "/carta-do-dia", label: "Carta do dia" },
   { href: "/tiragem", label: "Tiragem" },
   { href: "/arcanos", label: "As cartas" },
