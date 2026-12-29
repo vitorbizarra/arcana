@@ -17,7 +17,7 @@ export default function ArcanaPage() {
   return (
     <Shell
       current="/arcanos"
-      scene="road"
+      scene="hall"
       method={
         <p>
           Os três arcanos partem da data de nascimento: somamos os algarismos e reduzimos até chegar

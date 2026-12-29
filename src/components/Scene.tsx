@@ -1,8 +1,14 @@
 import Image, { getImageProps, type StaticImageData } from "next/image";
 import { ViewTransition, type CSSProperties } from "react";
+import dawn from "@/scenes/dawn-base.jpg";
+import eve from "@/scenes/eve-base.jpg";
 import garden from "@/scenes/garden-base.jpg";
+import gates from "@/scenes/gates-base.jpg";
+import hall from "@/scenes/hall-base.jpg";
 import layers from "@/scenes/layers.json";
+import lost from "@/scenes/lost-base.jpg";
 import night from "@/scenes/night.json";
+import peak from "@/scenes/peak-base.jpg";
 import road from "@/scenes/road-base.jpg";
 import union from "@/scenes/union-base.jpg";
 import wheel from "@/scenes/wheel-base.jpg";
@@ -10,7 +16,18 @@ import { Petal } from "./Petal";
 import styles from "./Scene.module.css";
 import type { ImageSource } from "./WarmScenes";
 
-const BASES = { road, garden, wheel, union } satisfies Record<string, StaticImageData>;
+const BASES = {
+  road,
+  garden,
+  wheel,
+  union,
+  eve,
+  dawn,
+  gates,
+  hall,
+  peak,
+  lost,
+} satisfies Record<string, StaticImageData>;
 
 export type SceneName = keyof typeof BASES;
 

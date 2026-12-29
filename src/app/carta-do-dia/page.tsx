@@ -14,7 +14,7 @@ export default function DailyPage() {
   return (
     <Shell
       current="/carta-do-dia"
-      scene="road"
+      scene="dawn"
       methodTitle="Como a carta é escolhida"
       method={
         <p>

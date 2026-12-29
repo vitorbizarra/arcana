@@ -123,6 +123,16 @@
   animation: twinkle 1.3s var(--delay) steps(5) infinite alternate;
 }
 
+/* Fogos da virada: abrem, brilham e somem, cada um a seu tempo. */
+.layer[data-motion="burst"] {
+  animation: burst 6s var(--delay) steps(60) infinite;
+}
+
+/* A luz da lanterna oscila como a de uma vela. */
+.layer[data-motion="glow"] {
+  animation: glimmer 1.4s steps(5) infinite alternate;
+}
+
 .river {
   position: absolute;
   overflow: hidden;
@@ -164,7 +174,7 @@
     --rise: 0.012;
   }
 
-  .layer[data-layer="roses"] {
+  .layer:is([data-layer="roses"], [data-layer="flowers"]) {
     --rise: 0.055;
   }
 
@@ -266,6 +276,27 @@
 @keyframes twinkle {
   to {
     transform: scale(0.6) rotate(12deg);
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  75% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
   }
 }
 

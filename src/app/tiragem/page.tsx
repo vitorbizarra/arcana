@@ -17,7 +17,7 @@ export default function DrawPage() {
   return (
     <Shell
       current="/tiragem"
-      scene="road"
+      scene="gates"
       methodTitle="Como funciona a tiragem"
       method={
         <p>

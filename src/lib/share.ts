@@ -1,5 +1,6 @@
+import dawn from "@/scenes/dawn.jpg";
+import eve from "@/scenes/eve.jpg";
 import garden from "@/scenes/garden.jpg";
-import road from "@/scenes/road.jpg";
 import union from "@/scenes/union.jpg";
 import wheel from "@/scenes/wheel.jpg";
 import { ARCANA, arcanumPath, cardImage } from "./arcana";
@@ -28,7 +29,7 @@ const KINDS = {
   },
   daily: {
     label: "Minha carta do dia",
-    scene: road,
+    scene: dawn,
     anchor: "",
   },
 };
@@ -74,7 +75,7 @@ export function newYearStory(number: number, year: number): ShareStory {
     label,
     title: names,
     keywords: focus,
-    scene: wheel.src,
+    scene: eve.src,
     card: {
       src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
       top: `Ano ${number}`,

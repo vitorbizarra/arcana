@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { formatDate, newYearFor, personalYear, universalYear, type CivilDate } from "@/lib/calc";
-import { spinWheel } from "@/lib/motion";
+import { launchFireworks } from "@/lib/motion";
 import { setSessionBirth, useSessionBirth } from "@/lib/sessionBirth";
 import { newYearStory } from "@/lib/share";
 import { COLORS, listColors, YEAR_COLORS } from "@/lib/yearColors";
@@ -26,7 +26,7 @@ export function NewYearColor() {
       <BirthForm
         submit="Revelar minha cor"
         onBirth={(date) => {
-          spinWheel();
+          launchFireworks();
           setSessionBirth(date);
         }}
       />

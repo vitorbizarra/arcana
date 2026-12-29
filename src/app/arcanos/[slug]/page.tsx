@@ -79,7 +79,7 @@ export default async function ArcanumPage({ params }: PageProps<"/arcanos/[slug]
   return (
     <Shell
       current="/arcanos"
-      scene="road"
+      scene="peak"
       method={
         <p>
           Os três arcanos partem da data de nascimento: somamos os algarismos e reduzimos até chegar

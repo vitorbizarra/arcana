@@ -14,7 +14,7 @@ export default function NewYearColorPage() {
   return (
     <Shell
       current="/cor-da-virada"
-      scene="wheel"
+      scene="eve"
       methodTitle="Como a cor é escolhida"
       method={
         <>

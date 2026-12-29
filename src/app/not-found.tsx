@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Página não encontrada" };
 export default function NotFound() {
   return (
     <Shell
-      scene="road"
+      scene="lost"
       method={
         <p>
           Os três arcanos partem da data de nascimento: somamos os algarismos e reduzimos até chegar
