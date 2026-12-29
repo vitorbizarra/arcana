@@ -33,8 +33,11 @@ Every reading covers relationships, work, money and well-being or conflict, with
 suggestion. The annual one also gives the exact day it begins, reads your two cards together and lays
 out a timeline of your years.
 
-## II · Beyond the birth date
+## II · Beyond the three arcana
 
+- **[New Year's color](https://arcana-orcin-nine.vercel.app/cor-da-virada)**: what to wear on New Year's
+  Eve, a Brazilian tradition, from your personal year in numerology. The colors follow
+  [Personare's table](https://www.personare.com.br/conteudo/cor-do-ano-pessoal-m191069).
 - **[Card of the day](https://arcana-orcin-nine.vercel.app/carta-do-dia)**: the same card for everyone,
   face down until you turn it. The whole deck goes by every 22 days.
 - **[Three-card draw](https://arcana-orcin-nine.vercel.app/tiragem)**: pick three cards from a face-down
@@ -62,6 +65,7 @@ Relationship · The Lovers and The Fool    6+22 = 28             →  2+8 = 10  
 - **22 is The Fool**, the card numbered zero. In a relationship sum it still counts as 22.
 - **The year turns on your birthday**, not on January 1.
 - **Born on February 29?** In common years, your reading begins on March 1.
+- **The New Year's color is a separate sum**: day, month and the coming year, down to a digit from 1 to 9.
 - **Strength is VIII and Justice is XI**, as in the Rider-Waite-Smith deck.
 
 Tarot schools disagree on some of these rules. This is one common method, and it all lives in
@@ -90,7 +94,7 @@ Then open [localhost:3000](http://localhost:3000).
 | `npm test` | Tests the sums, the reading dates, the draw links and that no card lacks a text |
 | `npm run lint` | Checks the code with ESLint |
 | `npm run build` | Builds the site for production |
-| `npm run banners` | Rebuilds the share banner of each card |
+| `npm run banners` | Rebuilds the share banners |
 | `npm run icons` | Rebuilds the app icons |
 | `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one, or `--night` for the moon and stars) |
 
@@ -98,11 +102,13 @@ Then open [localhost:3000](http://localhost:3000).
 
 | Path | Contents |
 | :-- | :-- |
-| [`src/app`](src/app) | The pages: home, three calculators, card of the day, three-card draw and the 22 cards |
+| [`src/app`](src/app) | The pages: home, three calculators, New Year's color, card of the day, three-card draw and the 22 cards |
 | [`src/components`](src/components) | The interface: cards, fan, readings, scenes and share dialog |
 | [`src/lib/calc.ts`](src/lib/calc.ts) | Digit sums and birthday-to-birthday cycles |
 | [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names, keywords and opening texts for the 22 arcana |
 | [`src/lib/readings`](src/lib/readings) | Longer readings, one file for each kind |
+| [`src/lib/yearColors.ts`](src/lib/yearColors.ts) | Colors and texts for each personal year |
+| [`src/lib/robe.ts`](src/lib/robe.ts) | The drawing on the New Year's color card |
 | [`src/lib/daily.ts`](src/lib/daily.ts) | The order of the daily cards |
 | [`src/lib/draw.ts`](src/lib/draw.ts) | The shuffle and the link of a three-card draw |
 | [`scripts/banners.mjs`](scripts/banners.mjs) | The program that builds the share banners |
