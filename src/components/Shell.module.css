@@ -1,3 +1,25 @@
+/* Primeiro item do teclado: só aparece quando recebe o foco. */
+.skip {
+  position: fixed;
+  z-index: 3;
+  top: 0.4rem;
+  left: calc(0.5rem + var(--safe-left));
+  padding: 0.5rem 0.9rem;
+  font: 1.15rem/1.2 var(--display);
+  color: var(--paper);
+  background: var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  outline-color: var(--red);
+  transform: none;
+}
+
+.main {
+  outline: none;
+}
+
 .method {
   max-width: 32rem;
   margin: 0 auto;

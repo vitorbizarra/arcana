@@ -32,8 +32,11 @@ export function Shell({ current, scene, method, children }: Props) {
       <Scene name={scene} />
       <ViewTransition enter="content" exit="content" default="none">
         <div className={styles.content}>
+          <a href="#conteudo" className={styles.skip}>
+            Pular para o conteúdo
+          </a>
           <Nav current={current} />
-          <main>{children}</main>
+          <main id="conteudo" tabIndex={-1} className={styles.main}>{children}</main>
           <footer className={styles.method}>
             <h2>Como o cálculo é feito</h2>
             {method}

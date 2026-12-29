@@ -55,6 +55,8 @@ export function CardHand() {
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false);
   const [current, setCurrent] = useState(0);
+  /** Carta em que o leque parou, para o leitor de tela. Vazio até a pessoa mexer nele. */
+  const [settled, setSettled] = useState("");
   const card = ARCANA[current];
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -69,18 +71,23 @@ export function CardHand() {
     setCurrent(wrap(Math.round(next)));
   }
 
+  function settleAt(target: number) {
+    moveTo(target);
+    setSettled(ARCANA[wrap(target)].name);
+  }
+
   function glideTo(target: number) {
     goal.current = target;
     cancelAnimationFrame(frame.current);
     if (reducedMotion()) {
-      moveTo(target);
+      settleAt(target);
       return;
     }
     let last: number | undefined;
     const step = (now: number) => {
       const rest = target - position.current;
       if (Math.abs(rest) < 0.002) {
-        moveTo(target);
+        settleAt(target);
         return;
       }
       const elapsed = last === undefined ? 16 : Math.min(now - last, 50);
@@ -191,7 +198,10 @@ export function CardHand() {
       </ul>
 
       <div className={styles.caption}>
-        <div aria-live="polite">
+        <p className="visually-hidden" role="status">
+          {settled}
+        </p>
+        <div>
           <p className={styles.numeral}>{card.numeral}</p>
           <h3>{card.name}</h3>
           <p className={styles.keywords}>{card.keywords}</p>

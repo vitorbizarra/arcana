@@ -120,7 +120,9 @@ export function ShareButton({ kind, arcanum, excerpts }: Props) {
                 unoptimized
               />
             )}
-            {!story && <p>{failed ? "Não foi possível criar a imagem." : "Preparando..."}</p>}
+            <p role="status">
+              {!story && (failed ? "Não foi possível criar a imagem." : "Preparando…")}
+            </p>
           </div>
 
           <fieldset className={styles.options}>
