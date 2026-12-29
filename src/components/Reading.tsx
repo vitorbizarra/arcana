@@ -14,6 +14,7 @@ import { flushSync } from "react-dom";
 import { ARCANA, arcanumPath, cardImage } from "@/lib/arcana";
 import type { Reduction } from "@/lib/calc";
 import { reducedMotion } from "@/lib/motion";
+import type { Excerpt } from "@/lib/readings/excerpts";
 import type { ShareKind } from "@/lib/share";
 import { CardBack } from "./CardBack";
 import { HERO_ID } from "./Hero";
@@ -125,12 +126,14 @@ export function Plate({
   kind,
   title,
   arcanum,
+  excerpts,
   onReset,
   children,
 }: {
   kind: ShareKind;
   title: string;
   arcanum: number;
+  excerpts: Excerpt[];
   /** Sem ela, a leitura não oferece outro cálculo. */
   onReset?: () => void;
   children: ReactNode;
@@ -144,7 +147,7 @@ export function Plate({
       <p className={styles.keywords}>{card.keywords}</p>
       {children}
       <div className={styles.actions}>
-        <ShareButton kind={kind} arcanum={arcanum} />
+        <ShareButton kind={kind} arcanum={arcanum} excerpts={excerpts} />
         {onReset && (
           <button type="button" className={styles.action} onClick={onReset}>
             Calcular outra data

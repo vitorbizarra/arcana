@@ -15,6 +15,7 @@ import {
 import { spinWheel } from "@/lib/motion";
 import { forgetBirth, rememberBirth, useRememberedBirth } from "@/lib/remembered";
 import { ANNUAL } from "@/lib/readings/annual";
+import { excerptsOf } from "@/lib/readings/excerpts";
 import { PERSONAL } from "@/lib/readings/personal";
 import {
   BirthDateFields,
@@ -120,7 +121,13 @@ type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => 
 function Reading({ kind, title, result: { birth, reduction, cycle }, onReset }: ReadingProps) {
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
-    <Plate kind={kind} title={title} arcanum={reduction.arcanum} onReset={onReset}>
+    <Plate
+      kind={kind}
+      title={title}
+      arcanum={reduction.arcanum}
+      excerpts={excerptsOf(READINGS[kind][reduction.arcanum])}
+      onReset={onReset}
+    >
       {cycle && (
         <div className={styles.period}>
           <p>

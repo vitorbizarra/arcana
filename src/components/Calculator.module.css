@@ -578,16 +578,6 @@
   cursor: pointer;
 }
 
-.status {
-  grid-column: 1 / -1;
-  order: 1;
-  text-align: center;
-}
-
-.status:empty {
-  display: none;
-}
-
 @media (hover: hover) {
   .action:hover,
   .person:hover button,

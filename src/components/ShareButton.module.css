@@ -1,0 +1,165 @@
+.dialog {
+  width: min(100% - 1.5rem, 44rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem - var(--safe-bottom));
+  margin: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(23 18 15 / 0.55);
+}
+
+.body {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1rem 0;
+}
+
+/* A altura da prévia deixa opções e botões na mesma tela do celular. */
+.preview {
+  position: relative;
+  justify-self: center;
+  height: clamp(13rem, 100dvh - 25rem, 30rem);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--sky);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s;
+}
+
+.preview[aria-busy="true"] img {
+  opacity: 0.45;
+}
+
+.preview p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font: 1.15rem/1.3 var(--display);
+  text-align: center;
+}
+
+.options {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.5rem;
+  border: 0;
+}
+
+.options legend {
+  padding-bottom: 0.5rem;
+  font: 1.15rem/1.3 var(--display);
+}
+
+.options label {
+  display: grid;
+  place-items: center;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.8rem;
+  font: 1.05rem/1.2 var(--display);
+  background: #fffdf8;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.options label:has(:checked) {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.options label:has(:focus-visible) {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* O botão nativo some, mas continua acessível pelo teclado e pelo leitor de tela. */
+.options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 -1rem;
+  padding: 0.8rem 1rem;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.actions button {
+  flex: 1;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actions p {
+  width: 100%;
+  text-align: center;
+}
+
+.actions p:empty {
+  display: none;
+}
+
+@media (hover: hover) {
+  .options label:not(:has(:checked)):hover {
+    background: var(--sky);
+  }
+}
+
+@media (min-width: 640px) {
+  .body {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 1.25rem 2rem;
+    padding: 1.5rem;
+  }
+
+  .preview {
+    grid-row: 1 / -1;
+    height: min(34rem, 100dvh - 9rem);
+  }
+
+  .options {
+    gap: 0.6rem;
+  }
+
+  .actions {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview img {
+    transition: none;
+  }
+}

@@ -51,10 +51,14 @@ export function DailyCard() {
 function Drawn({ date }: { date: CivilDate }) {
   const arcanum = dailyArcanum(date);
   const { text, tip } = DAILY[arcanum];
+  const excerpts = [
+    { label: "Mensagem", text },
+    { label: "Para hoje", text: tip },
+  ];
   return (
     <section className={styles.spread}>
       <Stage arcanum={arcanum} />
-      <Plate kind="daily" title={`${TITLE}: ${formatDate(date)}`} arcanum={arcanum}>
+      <Plate kind="daily" title={`${TITLE}: ${formatDate(date)}`} arcanum={arcanum} excerpts={excerpts}>
         <p className={styles.text}>{text}</p>
         <section className={styles.tip}>
           <h3>Para hoje</h3>

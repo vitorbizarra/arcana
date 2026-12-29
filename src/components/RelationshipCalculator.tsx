@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ARCANA } from "@/lib/arcana";
 import { relationshipArcanum } from "@/lib/calc";
+import { excerptsOf } from "@/lib/readings/excerpts";
 import { RELATIONSHIP } from "@/lib/readings/relationship";
 import { BirthDateFields, EMPTY_DATE, readBirthDate } from "./BirthDateFields";
 import { Hero } from "./Hero";
@@ -38,6 +39,7 @@ export function RelationshipCalculator({ title, lede }: { title: string; lede: s
           kind="relationship"
           title={title}
           arcanum={result.arcanum}
+          excerpts={excerptsOf(RELATIONSHIP[result.arcanum])}
           onReset={() => backToForm(() => setResult(null))}
         >
           <Interpretation
