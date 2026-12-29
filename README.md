@@ -71,6 +71,7 @@ Then open [localhost:3000](http://localhost:3000).
 | `npm test` | Tests the calculation and the reading dates |
 | `npm run lint` | Checks the code with ESLint |
 | `npm run build` | Builds the site for production |
+| `npm run banners` | Rebuilds the share banner of each card |
 | `npm run scenes` | Redraws the background scenes (takes a few minutes; pass a scene name to redraw just one) |
 
 ## IV · What the deck holds
@@ -81,6 +82,7 @@ Then open [localhost:3000](http://localhost:3000).
 | [`src/lib/calc.ts`](src/lib/calc.ts) | Digit sums and birthday-to-birthday cycles |
 | [`src/lib/arcana.ts`](src/lib/arcana.ts) | Names, keywords and opening texts for the 22 arcana |
 | [`src/lib/readings`](src/lib/readings) | Longer readings: love, work, money, well-being and a suggestion |
+| [`scripts/banners.mjs`](scripts/banners.mjs) | The program that builds the share banners |
 | [`scripts/scenes.mjs`](scripts/scenes.mjs) | The program that draws the backgrounds |
 | [`src/scenes`](src/scenes) | The drawn scenes |
 | [`public/cards`](public/cards) | The card illustrations |
