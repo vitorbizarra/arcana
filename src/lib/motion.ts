@@ -2,7 +2,7 @@ export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)"
 
 /** Impulso na roda do arcano anual. Soma-se ao giro lento, que usa transform. */
 export function spinWheel() {
-  if (reducedMotion()) return;
+  if (reducedMotion() || document.documentElement.hasAttribute("data-scene-paused")) return;
   document
     .querySelector('[data-motion="wheel"]')
     ?.animate([{ rotate: "0deg" }, { rotate: "720deg" }], {

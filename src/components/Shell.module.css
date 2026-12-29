@@ -38,7 +38,31 @@
   border: 2px solid var(--ink);
 }
 
+.pause {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font: 1.05rem/1.2 var(--display);
+  color: inherit;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Quem pede menos movimento ao aparelho já vê o cenário parado. */
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}
+
 @media (hover: hover) {
+  .pause:hover,
   .social a:hover {
     background: var(--sun);
   }
@@ -71,6 +95,10 @@
     grid-row: 1 / span 9;
     font-size: 2.1rem;
     text-wrap: balance;
+  }
+
+  .pause {
+    grid-column: 2;
   }
 
   .method p {

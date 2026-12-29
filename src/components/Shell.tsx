@@ -2,6 +2,7 @@ import { ViewTransition, type ReactNode } from "react";
 import { AUTHOR_URL, LINKEDIN_URL, REPO_URL } from "@/lib/site";
 import { Nav, type PageHref } from "./Nav";
 import { Scene, type SceneName } from "./Scene";
+import { ScenePause } from "./ScenePause";
 import styles from "./Shell.module.css";
 
 const SOCIAL = [
@@ -52,6 +53,7 @@ export function Shell({ current, scene, method, children }: Props) {
                 </a>
               ))}
             </p>
+            <ScenePause />
           </footer>
         </div>
       </ViewTransition>

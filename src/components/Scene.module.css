@@ -119,6 +119,11 @@
   }
 }
 
+/* Botão "Pausar animações", no rodapé. */
+:global(html[data-scene-paused]) :is(.layer, .water, .petal, .petal svg) {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .layer[data-motion],
   .water {
