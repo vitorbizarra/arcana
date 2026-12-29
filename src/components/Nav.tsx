@@ -10,7 +10,7 @@ const PAGES = [
   { href: "/arcano-anual", label: "Arcano anual", short: "Anual" },
   { href: "/arcano-do-relacionamento", label: "Arcano do relacionamento", short: "Relacionamento" },
   { href: "/carta-do-dia", label: "Carta do dia" },
-  { href: "/tiragem", label: "Três cartas" },
+  { href: "/tiragem", label: "Tiragem" },
   { href: "/arcanos", label: "As cartas" },
 ] as const;
 

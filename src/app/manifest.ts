@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Carta do dia", url: "/carta-do-dia" },
       { name: "Arcano anual", url: "/arcano-anual" },
-      { name: "Três cartas", url: "/tiragem" },
+      { name: "Tiragem de três cartas", short_name: "Tiragem", url: "/tiragem" },
     ],
   };
 }

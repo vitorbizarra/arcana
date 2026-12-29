@@ -15,6 +15,7 @@ export default function DailyPage() {
     <Shell
       current="/carta-do-dia"
       scene="road"
+      methodTitle="Como a carta é escolhida"
       method={
         <p>
           A carta do dia não depende da data de nascimento: ela é a mesma para todo mundo e muda à

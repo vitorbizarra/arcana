@@ -21,11 +21,19 @@ const SOCIAL = [
 type Props = {
   current?: PageHref;
   scene: SceneName;
+  /** Título da explicação no rodapé. */
+  methodTitle?: string;
   method: ReactNode;
   children: ReactNode;
 };
 
-export function Shell({ current, scene, method, children }: Props) {
+export function Shell({
+  current,
+  scene,
+  methodTitle = "Como o cálculo é feito",
+  method,
+  children,
+}: Props) {
   return (
     <>
       {/* Sem elemento em volta: o React só anima a entrada de quem está no topo da página. */}
@@ -38,7 +46,7 @@ export function Shell({ current, scene, method, children }: Props) {
           <Nav current={current} />
           <main id="conteudo" tabIndex={-1} className={styles.main}>{children}</main>
           <footer className={styles.method}>
-            <h2>Como o cálculo é feito</h2>
+            <h2>{methodTitle}</h2>
             {method}
             <p className={styles.credit}>
               Cartas de Pamela Colman Smith, 1909, em domínio público. Reproduções do Wikimedia

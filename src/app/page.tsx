@@ -76,7 +76,7 @@ export default function Home() {
       <div className={styles.intro} id={HERO_ID} tabIndex={-1}>
         <div>
           <h1 translate="no">Arcana</h1>
-          <p>Três cartas do tarot, calculadas pela data de nascimento.</p>
+          <p>Descubra as cartas da sua data de nascimento.</p>
         </div>
       </div>
 
@@ -115,9 +115,9 @@ export default function Home() {
             ))}
           </div>
           <div className={styles.text}>
-            <h2>Três cartas</h2>
+            <h2>Tiragem</h2>
             <h3>Pense numa pergunta</h3>
-            <p>Passado, presente e futuro, ou situação, obstáculo e conselho.</p>
+            <p>Três cartas: passado, presente e futuro, ou situação, obstáculo e conselho.</p>
           </div>
           <span className={styles.go}>Tirar as cartas</span>
         </Link>

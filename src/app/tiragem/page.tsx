@@ -11,13 +11,14 @@ export const metadata = pageMetadata({
   banner: { file: "deck.jpg", alt: "As cartas A Estrela, O Sol e A Lua sobre uma paisagem." },
 });
 
-const HERO = { title: "Três cartas", lede: "Uma tiragem rápida para pensar numa questão." };
+const HERO = { title: "Tiragem de três cartas", lede: "Uma tiragem rápida para pensar numa questão." };
 
 export default function DrawPage() {
   return (
     <Shell
       current="/tiragem"
       scene="road"
+      methodTitle="Como funciona a tiragem"
       method={
         <p>
           As três cartas são sorteadas entre os 22 Arcanos Maiores, sem repetição e sempre na posição
