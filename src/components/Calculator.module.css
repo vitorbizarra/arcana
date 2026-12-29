@@ -429,6 +429,13 @@
   font: 400 1.45rem/1.25 var(--display);
 }
 
+.period em {
+  display: block;
+  margin-bottom: 0.2rem;
+  font: 1.45rem/1.25 var(--display);
+  color: var(--red-deep);
+}
+
 .text {
   text-wrap: pretty;
   margin-top: 1.1rem;

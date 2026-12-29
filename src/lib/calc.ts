@@ -76,6 +76,10 @@ function previousDay({ day, month, year }: CivilDate): CivilDate {
   return { day: 31, month: 12, year: year - 1 };
 }
 
+/** Diz se hoje a pessoa faz aniversário e, com isso, muda de arcano anual. */
+export const isBirthday = (birth: CivilDate, today: CivilDate) =>
+  birth.year < today.year && compareDates(birthdayIn(birth, today.year), today) === 0;
+
 /** Ciclo que começa no aniversário do ano pedido e termina na véspera do próximo. */
 export function annualCycle(birth: CivilDate, startYear: number): AnnualCycle {
   return {

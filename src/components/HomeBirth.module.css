@@ -67,4 +67,8 @@
     margin: 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .birthday {
+    grid-template-columns: 3fr 2fr;
+  }
 }

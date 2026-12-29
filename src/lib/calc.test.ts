@@ -11,7 +11,7 @@ import { ANNUAL } from "./readings/annual.ts";
 import { PERSONAL } from "./readings/personal.ts";
 import { RELATIONSHIP } from "./readings/relationship.ts";
 import { ARCANA, arcanumSlug } from "./arcana.ts";
-import { annualCycle, currentCycle, formatDate, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
+import { annualCycle, currentCycle, formatDate, isBirthday, isValidDate, personalArcanum, relationshipArcanum } from "./calc.ts";
 
 const d = (day: number, month: number, year: number) => ({ day, month, year });
 
@@ -119,6 +119,14 @@ test("a tiragem vai para o endereço e volta igual", () => {
 
 test("o baralho embaralhado tem as 22 cartas, sem repetir", () => {
   assert.equal(new Set(shuffledDeck()).size, 22);
+});
+
+test("aniversário: no dia, e em 1º de março para quem nasceu em 29/02", () => {
+  assert.ok(isBirthday(d(15, 8, 1990), d(15, 8, 2026)));
+  assert.ok(!isBirthday(d(15, 8, 1990), d(16, 8, 2026)));
+  assert.ok(!isBirthday(d(15, 8, 2026), d(15, 8, 2026)));
+  assert.ok(isBirthday(d(29, 2, 2000), d(1, 3, 2026)));
+  assert.ok(!isBirthday(d(29, 2, 2000), d(1, 3, 2028)));
 });
 
 test("a luz do cenário segue a hora do dia", () => {

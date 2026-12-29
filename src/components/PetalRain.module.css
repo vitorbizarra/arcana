@@ -1,0 +1,50 @@
+.rain {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain span {
+  position: absolute;
+  top: -2rem;
+  width: var(--size);
+  opacity: 0;
+  animation: fall var(--duration) var(--delay) steps(80) 2;
+}
+
+.rain svg {
+  display: block;
+  animation: sway 1.6s var(--delay) steps(12) infinite alternate;
+}
+
+@keyframes fall {
+  0%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(100vh + 3rem));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-120%) rotate(-40deg);
+  }
+  to {
+    transform: translateX(120%) rotate(70deg);
+  }
+}
+
+:global(html[data-scene-paused]) .rain {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
+}

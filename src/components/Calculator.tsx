@@ -7,6 +7,7 @@ import {
   annualCycle,
   currentCycle,
   formatDate,
+  isBirthday,
   personalArcanum,
   type AnnualCycle,
   type CivilDate,
@@ -21,6 +22,7 @@ import { today } from "./BirthDateFields";
 import { BirthForm } from "./BirthForm";
 import { Hero } from "./Hero";
 import { Interpretation } from "./Interpretation";
+import { PetalRain } from "./PetalRain";
 import { backToForm, Plate, Spread, Stage, Sum } from "./Reading";
 import { Together } from "./Together";
 import { Timeline } from "./Timeline";
@@ -33,6 +35,8 @@ const READINGS = { personal: PERSONAL, annual: ANNUAL };
 type Result = {
   birth: CivilDate;
   reduction: Reduction;
+  /** O ciclo anual começa hoje. */
+  birthday?: boolean;
   cycle?: { current: AnnualCycle; next: AnnualCycle };
 };
 
@@ -43,6 +47,7 @@ function calculate(kind: Kind, birth: CivilDate): Result {
   return {
     birth,
     reduction: current,
+    birthday: isBirthday(birth, today()),
     cycle: { current, next },
   };
 }
@@ -60,6 +65,7 @@ export function Calculator({ kind, title, lede }: { kind: Kind; title: string; l
         counting={result.reduction}
       >
         <Stage arcanum={result.reduction.arcanum} counting={result.reduction} />
+        {result.birthday && <PetalRain />}
         <Reading
           kind={kind}
           title={title}
@@ -102,7 +108,7 @@ const OTHER = {
 type ReadingProps = { kind: Kind; title: string; result: Result; onReset: () => void };
 
 function Reading({ kind, title, result, onReset }: ReadingProps) {
-  const { birth, reduction, cycle } = result;
+  const { birth, reduction, birthday, cycle } = result;
   const other = OTHER[kind];
   const next = cycle && ARCANA[cycle.next.arcanum];
   return (
@@ -115,6 +121,7 @@ function Reading({ kind, title, result, onReset }: ReadingProps) {
     >
       {cycle && (
         <div className={styles.period}>
+          {birthday && <em>Feliz aniversário! Seu novo ciclo começa hoje.</em>}
           <p>
             Leitura a partir de <strong>{formatDate(cycle.current.start)}</strong>
           </p>
