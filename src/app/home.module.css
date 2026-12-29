@@ -67,17 +67,6 @@
   text-decoration: none;
 }
 
-/* As três opções principais ficam mais baixas, para caber na primeira tela. */
-.door {
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  padding: 0.6rem 0.75rem;
-  background: var(--sun);
-}
-
-.door .go {
-  display: none;
-}
-
 .art {
   position: relative;
   aspect-ratio: 3 / 4;
@@ -149,12 +138,7 @@
   font: 400 1.6rem/1.15 var(--display);
 }
 
-.door .text h2 {
-  font-size: 1.4rem;
-  color: inherit;
-}
-
-.door .text p {
+.text p {
   margin-top: 0.1rem;
   line-height: 1.25;
 }
@@ -260,21 +244,6 @@
     grid-template-columns: clamp(4.75rem, 8vw, 7rem) minmax(0, 1fr);
     gap: 1rem 1.25rem;
     padding: 1.25rem;
-    background: var(--paper);
-  }
-
-  .door .go {
-    display: grid;
-    grid-column: 1 / -1;
-  }
-
-  .door .text h2 {
-    font-size: clamp(1.25rem, 1.9vw, 1.45rem);
-  }
-
-  .door .text p {
-    margin-top: 0.4rem;
-    line-height: 1.4;
   }
 
   .single,
@@ -293,6 +262,14 @@
 
   .go {
     grid-column: 2;
+  }
+
+  .door .text h3 {
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
+  }
+
+  .door .go {
+    grid-column: 1 / -1;
   }
 
   .deck {

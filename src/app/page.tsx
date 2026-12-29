@@ -34,6 +34,7 @@ const DOORS = [
     name: "garden",
     scene: garden,
     title: "Arcano pessoal",
+    question: "Quem é você?",
     text: "A carta que acompanha você por toda a vida.",
   },
   {
@@ -41,6 +42,7 @@ const DOORS = [
     name: "wheel",
     scene: wheel,
     title: "Arcano anual",
+    question: "Que ano é este?",
     text: "A carta do seu ano e o dia em que a leitura começa.",
   },
   {
@@ -48,6 +50,7 @@ const DOORS = [
     name: "union",
     scene: union,
     title: "Arcano do relacionamento",
+    question: "O que une vocês?",
     text: "A carta que nasce do encontro de duas pessoas.",
   },
 ] as const;
@@ -84,7 +87,7 @@ export default function Home() {
       <div className={styles.sheet}>
         <HomeBirth />
 
-        {DOORS.map(({ href, name, scene, title, text }) => (
+        {DOORS.map(({ href, name, scene, title, question, text }) => (
           <Link key={href} href={href} className={`${styles.panel} ${styles.door}`}>
             {/* A arte da carta cresce até virar o cenário da página. */}
             <ViewTransition
@@ -98,6 +101,7 @@ export default function Home() {
             </ViewTransition>
             <div className={styles.text}>
               <h2>{title}</h2>
+              <h3>{question}</h3>
               <p>{text}</p>
             </div>
             <span className={styles.go}>Calcular</span>
