@@ -7,13 +7,14 @@ export type SpreadId = (typeof SPREAD_IDS)[number];
 
 export type Draw = { spread: SpreadId; cards: number[] };
 
-/** Três cartas diferentes, ao acaso. */
-export function drawCards(): number[] {
+/** O baralho inteiro embaralhado, ao acaso. */
+export function shuffledDeck(): number[] {
   const deck = Array.from({ length: CARDS }, (_, index) => index);
-  return Array.from({ length: 3 }, () => {
-    const [card] = deck.splice(Math.floor(Math.random() * deck.length), 1);
-    return card;
-  });
+  for (let i = CARDS - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
 }
 
 /** A tiragem fica no endereço: assim ela sobrevive a recarregar, voltar e salvar nos favoritos. */

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ARCANA, arcanumPath } from "@/lib/arcana";
-import { drawCards, drawQuery, parseDraw, SPREAD_IDS, type Draw, type SpreadId } from "@/lib/draw";
+import { drawQuery, parseDraw, SPREAD_IDS, type Draw, type SpreadId } from "@/lib/draw";
 import { DRAW, type DrawReading } from "@/lib/readings/draw";
+import { CardPicker } from "./CardPicker";
 import { Hero } from "./Hero";
-import { Card, enterForm, Spread } from "./Reading";
+import { backToForm, Card, enterForm, Spread } from "./Reading";
 import styles from "./ThreeCards.module.css";
 
 type Position = { key: keyof DrawReading; label: string };
@@ -38,30 +39,51 @@ type HeroProps = { title: string; lede: string };
 export function ThreeCards(props: HeroProps) {
   const draw = parseDraw(useSearchParams());
   const [chosen, setChosen] = useState<SpreadId>(draw?.spread ?? "tempo");
+  const [picking, setPicking] = useState(false);
   const drawn = draw !== null;
   const wasDrawn = useRef(drawn);
 
   // Vale para o botão de nova tiragem e para o voltar do navegador.
   useLayoutEffect(() => {
-    if (wasDrawn.current && !drawn) enterForm();
+    if (wasDrawn.current && !drawn && !picking) enterForm();
     wasDrawn.current = drawn;
-  }, [drawn]);
+  }, [drawn, picking]);
 
-  if (draw) return <Board key={draw.cards.join("-")} draw={draw} />;
+  if (draw) {
+    return <Board key={draw.cards.join("-")} draw={draw} onAgain={() => setPicking(false)} />;
+  }
+
+  if (picking) {
+    const { name, positions } = SPREADS[chosen];
+    return (
+      <Spread label={name}>
+        <div className={styles.board}>
+          <h1>{name}</h1>
+          <CardPicker
+            labels={positions.map(({ label }) => label)}
+            onDone={(cards) => {
+              window.history.pushState(null, "", drawQuery({ spread: chosen, cards }));
+            }}
+            onCancel={() => backToForm(() => setPicking(false))}
+          />
+        </div>
+      </Spread>
+    );
+  }
 
   return (
     <SpreadForm
       {...props}
       chosen={chosen}
       onChoose={setChosen}
-      onSubmit={() => {
-        window.history.pushState(null, "", drawQuery({ spread: chosen, cards: drawCards() }));
-      }}
+      onSubmit={() => setPicking(true)}
     />
   );
 }
 
-function Board({ draw: { spread, cards } }: { draw: Draw }) {
+type BoardProps = { draw: Draw; onAgain: () => void };
+
+function Board({ draw: { spread, cards }, onAgain }: BoardProps) {
   const { name, positions } = SPREADS[spread];
   return (
     <Spread label={name}>
@@ -94,7 +116,10 @@ function Board({ draw: { spread, cards } }: { draw: Draw }) {
         </p>
         <button
           type="button"
-          onClick={() => window.history.pushState(null, "", window.location.pathname)}
+          onClick={() => {
+            onAgain();
+            window.history.pushState(null, "", window.location.pathname);
+          }}
         >
           Fazer outra tiragem
         </button>
@@ -138,7 +163,7 @@ export function SpreadForm({ title, lede, chosen = "tempo", onChoose, onSubmit }
             </label>
           ))}
         </fieldset>
-        <button type="submit">Tirar as cartas</button>
+        <button type="submit">Abrir o baralho</button>
       </form>
     </Hero>
   );

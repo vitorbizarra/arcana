@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dailyArcanum } from "./daily.ts";
-import { drawCards, drawQuery, parseDraw, SPREAD_IDS } from "./draw.ts";
+import { drawQuery, parseDraw, shuffledDeck, SPREAD_IDS } from "./draw.ts";
 import { hourOf } from "./hour.ts";
 import { DRAW } from "./readings/draw.ts";
 import { SYMBOLS } from "./symbols.ts";
@@ -111,10 +111,14 @@ test("cada arcano tem um endereço próprio e sem acentos", () => {
 test("a tiragem vai para o endereço e volta igual", () => {
   for (const spread of SPREAD_IDS) {
     for (let i = 0; i < 200; i++) {
-      const draw = { spread, cards: drawCards() };
+      const draw = { spread, cards: shuffledDeck().slice(0, 3) };
       assert.deepEqual(parseDraw(new URLSearchParams(drawQuery(draw))), draw);
     }
   }
+});
+
+test("o baralho embaralhado tem as 22 cartas, sem repetir", () => {
+  assert.equal(new Set(shuffledDeck()).size, 22);
 });
 
 test("a luz do cenário segue a hora do dia", () => {

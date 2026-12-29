@@ -44,7 +44,7 @@
 }
 
 .form button,
-.board button {
+.board > button {
   font: 1.25rem var(--display);
   border: 2px solid var(--ink);
   border-radius: 0;
@@ -127,7 +127,7 @@
   border-top: 1.5px solid var(--ink);
 }
 
-.board button {
+.board > button {
   margin-top: 1rem;
   min-height: 3rem;
   padding: 0 1.25rem;
@@ -146,7 +146,7 @@
     background: var(--ink);
   }
 
-  .board button:hover {
+  .board > button:hover {
     background: var(--sky);
   }
 }
